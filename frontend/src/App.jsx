@@ -13,6 +13,7 @@ import SetupCheckPage from './pages/SetupCheckPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import RequireRole from './components/RequireRole.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import SeatPlanPage from './pages/SeatPlanPage.jsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/professor/layouts" element={<LayoutListPage />} />
         <Route path="/professor/layouts/new" element={<NewLayoutPage />} />
         <Route path="/professor/layouts/:layoutId" element={<LayoutPage />} />
+        <Route path="/professor/sections/:sectionId/sessions/:sessionId/seats" element={<SeatPlanPage />} />
       </Route>
       <Route element={<RequireRole allowedRoles={['STUDENT']} />}>
         <Route path="/student" element={<StudentDashboardPage />} />

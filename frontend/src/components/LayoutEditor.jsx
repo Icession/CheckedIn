@@ -76,16 +76,23 @@ export default function LayoutEditor({ layout, onSaved }) {
     setMessage({ text: 'Your unsaved changes are back. Save the layout to keep them.', isError: false })
   }
 
-  async function handleSave() {
+  async function handleSave(unassignSeatedStudents = false) {
     setMessage(NO_MESSAGE)
     setIsSaving(true)
     try {
-      const saved = await saveLayout(layout.layoutId, saveRequest)
+      const saved = await saveLayout(layout.layoutId, saveRequest, unassignSeatedStudents)
       onSaved(saved)
       layoutDraft.resetTo(saved)
       backup.clear()
       setMessage({ text: 'Layout saved.', isError: false })
     } catch (saveError) {
+      // FR-022: students sit on seats this change removes; save again only if the professor agrees
+      if (saveError.status === 428 && window.confirm(`${saveError.message}
+
+Save the layout anyway?`)) {
+        setIsSaving(false)
+        return handleSave(true)
+      }
       // The backend explains what is wrong, e.g. "Number 12 is used for two seats..."
       setMessage({ text: saveError.message, isError: true })
     } finally {
@@ -111,7 +118,7 @@ export default function LayoutEditor({ layout, onSaved }) {
         canSave={canSave}
         isSaving={isSaving}
         hasChanges={hasChanges}
-        onSave={handleSave}
+        onSave={() => handleSave()}
         canUndo={layoutDraft.canUndo}
         onUndo={handleUndo}
         message={message}

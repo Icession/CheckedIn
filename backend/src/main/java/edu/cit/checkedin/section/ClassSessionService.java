@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import edu.cit.checkedin.layout.LayoutService;
+import edu.cit.checkedin.seating.SeatAssignmentRepository;
 import edu.cit.checkedin.section.dto.AddSessionRequest;
 import edu.cit.checkedin.section.dto.SessionResponse;
 
@@ -24,15 +25,17 @@ public class ClassSessionService {
     private final ClassSessionRepository sessionRepository;
     private final SessionScheduleChecker scheduleChecker;
     private final LayoutService layoutService;
+    private final SeatAssignmentRepository seatAssignmentRepository;
 
     public ClassSessionService(SectionService sectionService, CourseSectionRepository sectionRepository,
                                ClassSessionRepository sessionRepository, SessionScheduleChecker scheduleChecker,
-                               LayoutService layoutService) {
+                               LayoutService layoutService, SeatAssignmentRepository seatAssignmentRepository) {
         this.sectionService = sectionService;
         this.sectionRepository = sectionRepository;
         this.sessionRepository = sessionRepository;
         this.scheduleChecker = scheduleChecker;
         this.layoutService = layoutService;
+        this.seatAssignmentRepository = seatAssignmentRepository;
     }
 
     @Transactional
@@ -59,7 +62,11 @@ public class ClassSessionService {
         CourseSection section = sectionService.findOwnedSection(professorEmail, sectionId);
         sectionService.requireNotArchived(section);
         ClassSession session = findSessionIn(section, sessionId);
+        boolean newRoom = session.getLayout() == null || !session.getLayout().getLayoutId().equals(layoutId);
         attachLayout(session, layoutId);
+        if (newRoom) {
+            seatAssignmentRepository.deleteBySession(session); // FR-030: the old seats belong to the old room
+        }
         return SessionResponse.from(session);
     }
 

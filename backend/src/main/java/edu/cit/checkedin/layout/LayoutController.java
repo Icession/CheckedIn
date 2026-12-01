@@ -59,8 +59,11 @@ public class LayoutController {
     }
 
     @PutMapping("/{layoutId}")
+    // ?unassignSeatedStudents=true: the professor confirmed the FR-022 warning (428) about seats with students
     public LayoutResponse saveLayout(@PathVariable("layoutId") Long layoutId,
-                                     @Valid @RequestBody SaveLayoutRequest request, Authentication authentication) {
-        return layoutService.saveLayout(authentication.getName(), layoutId, request);
+                                     @Valid @RequestBody SaveLayoutRequest request,
+                                     @RequestParam(defaultValue = "false") boolean unassignSeatedStudents,
+                                     Authentication authentication) {
+        return layoutService.saveLayout(authentication.getName(), layoutId, request, unassignSeatedStudents);
     }
 }

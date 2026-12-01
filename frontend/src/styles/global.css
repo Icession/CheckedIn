@@ -410,3 +410,13 @@ a.item-row:hover { border-color: var(--color-primary); background: var(--color-p
 .row-actions { white-space: nowrap; display: flex; gap: 8px; }
 .warning-text { color: var(--status-absent); }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space); }
+
+/* ---------- Seat plan (FR-030 – FR-034) ---------- */
+.seat-plan-cell { width: var(--seat-plan-cell-size); height: var(--seat-plan-cell-size); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; padding: 4px; overflow: hidden; }
+.seat-plan-cell--empty { opacity: 0.6; }
+.seat-plan-label { font-weight: 700; }
+.seat-plan-id { font-size: 0.7rem; }
+.seat-plan-name { font-size: 0.75rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auto-arrange-form { flex-direction: row; flex-wrap: wrap; align-items: center; margin-bottom: var(--space); }
+.unassigned-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
