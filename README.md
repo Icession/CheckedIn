@@ -48,6 +48,15 @@ keep working as before. Progress: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) ("I
 | Forgot / reset password | "Forgot password?" on the sign-in page opens `/forgot-password`. The answer is always "If that email has an account, we sent a reset link", so it never shows which emails have accounts. Brevo emails a link to `/reset-password?token=…`: the token is 256 random bits, only its SHA-256 hash is stored (`password_reset_tokens`), it works once and for 30 minutes, and one email can ask for at most 3 links per 15 minutes. Saving a new password uses up every open link of that user; a used, expired or unknown link gets a clear message. This is also how an account from before Increment 2 sets its first password. | `password/PasswordResetService.java`, `password/PasswordResetToken.java`, `integration/EmailTemplate.java`, `pages/ForgotPasswordPage.jsx`, `pages/ResetPasswordPage.jsx` |
 | Change password | On the profile page: current password (checked with BCrypt), new password and confirm (same rules, and it must differ from the current one). Afterwards the old password no longer works and open reset links are used up; the user stays signed in. Accounts without a password see "Set a password" with a link to "Forgot password?". | `password/PasswordChangeService.java` (`PUT /api/profile/password`), `components/ChangePasswordForm.jsx`, `pages/ProfilePage.jsx` |
 
+## Project Increment 3 – Core System Features
+
+Built step by step on `feature/*` branches into `develop` (see "How we use Git branches" below): room layout →
+class list → seats → attendance → absence hours → student page. Progress: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
+
+| Requirement | What we built | Where the code is |
+|---|---|---|
+| Room layouts (FR-015, FR-017 – FR-023) | Layout builder (seats, workstations, tables, aisles, numbering, teacher's view), shared layouts by room name, a layout for every in-person and hybrid session (also a database rule). Unsaved work survives a refresh. | `layout/`, `components/Layout*.jsx`, `hooks/useDraftBackup.js` |
+
 ## Tech stack
 
 - **Backend:** Java 17, Spring Boot 3.3, Maven, Spring Data JPA
