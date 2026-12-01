@@ -1,0 +1,24 @@
+// attendanceApi.js — class meetings and attendance (FR-036 – FR-045).
+import { apiGet, apiPost, apiPut } from './apiClient.js'
+
+const meetings = (sectionId, sessionId) => `/api/professor/sections/${sectionId}/sessions/${sessionId}/meetings`
+
+/** [{ meetingId, meetingDate, noClass, present, late, absent, excused }], newest first. */
+export function listMeetings(sectionId, sessionId) {
+  return apiGet(meetings(sectionId, sessionId))
+}
+
+/** FR-036: starts the meeting of that date (YYYY-MM-DD), or opens it if it exists. Returns the meeting. */
+export function startMeeting(sectionId, sessionId, date) {
+  return apiPost(meetings(sectionId, sessionId), { date })
+}
+
+/** The meeting: its session, records (by last name) and, for in-person and hybrid sessions, the seat plan. */
+export function getMeeting(meetingId) {
+  return apiGet(`/api/professor/meetings/${meetingId}`)
+}
+
+/** FR-041: "Save Attendance": every status and "No Class" at once. records = [{ enrollmentId, status }]. */
+export function saveAttendance(meetingId, noClass, records) {
+  return apiPut(`/api/professor/meetings/${meetingId}`, { noClass, records })
+}

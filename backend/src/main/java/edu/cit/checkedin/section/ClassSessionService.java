@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import edu.cit.checkedin.layout.LayoutService;
+import edu.cit.checkedin.attendance.ClassMeetingRepository;
 import edu.cit.checkedin.seating.SeatAssignmentRepository;
 import edu.cit.checkedin.section.dto.AddSessionRequest;
 import edu.cit.checkedin.section.dto.SessionResponse;
@@ -26,16 +27,19 @@ public class ClassSessionService {
     private final SessionScheduleChecker scheduleChecker;
     private final LayoutService layoutService;
     private final SeatAssignmentRepository seatAssignmentRepository;
+    private final ClassMeetingRepository meetingRepository;
 
     public ClassSessionService(SectionService sectionService, CourseSectionRepository sectionRepository,
                                ClassSessionRepository sessionRepository, SessionScheduleChecker scheduleChecker,
-                               LayoutService layoutService, SeatAssignmentRepository seatAssignmentRepository) {
+                               LayoutService layoutService, SeatAssignmentRepository seatAssignmentRepository,
+                               ClassMeetingRepository meetingRepository) {
         this.sectionService = sectionService;
         this.sectionRepository = sectionRepository;
         this.sessionRepository = sessionRepository;
         this.scheduleChecker = scheduleChecker;
         this.layoutService = layoutService;
         this.seatAssignmentRepository = seatAssignmentRepository;
+        this.meetingRepository = meetingRepository;
     }
 
     @Transactional
@@ -75,7 +79,11 @@ public class ClassSessionService {
         CourseSection section = sectionService.findOwnedSection(professorEmail, sectionId);
         sectionService.requireNotArchived(section);
         ClassSession session = findSessionIn(section, sessionId);
-        // Phase 6: refuse this once the session has class meetings with attendance
+        // FR-042: a session with class meetings keeps its attendance, so it can't be removed
+        if (meetingRepository.existsBySession(session)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This session already has attendance, so it can't be "
+                    + "removed. Archive the section at the end of the term instead.");
+        }
         section.removeSession(session);
     }
 

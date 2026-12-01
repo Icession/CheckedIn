@@ -45,6 +45,8 @@ class ClassSessionServiceTest {
     @Mock
     private edu.cit.checkedin.seating.SeatAssignmentRepository seatAssignmentRepository;
     @Mock
+    private edu.cit.checkedin.attendance.ClassMeetingRepository meetingRepository;
+    @Mock
     private CourseSectionRepository sectionRepository;
     @Mock
     private ClassSessionRepository sessionRepository;
@@ -62,7 +64,7 @@ class ClassSessionServiceTest {
         SessionScheduleChecker checker = new SessionScheduleChecker();
         SectionService sectionService = new SectionService(sectionRepository, authService, checker);
         service = new ClassSessionService(sectionService, sectionRepository, sessionRepository, checker, layoutService,
-                seatAssignmentRepository);
+                seatAssignmentRepository, meetingRepository);
 
         professor = professor(1L, PROFESSOR_EMAIL);
         section = section(10L, professor, "IT342", "G01", Semester.FIRST, "2026-2027");
@@ -150,6 +152,16 @@ class ClassSessionServiceTest {
         service.removeSession(PROFESSOR_EMAIL, 10L, 100L);
 
         assertThat(section.getSessions()).isEmpty();
+    }
+
+    @Test
+    void aSessionWithAttendanceCanNotBeRemoved() {
+        addSession(section, 100L, DayOfWeek.THURSDAY, "18:00", "21:00", SessionType.LECTURE);
+        org.mockito.Mockito.when(meetingRepository.existsBySession(section.getSessions().get(0))).thenReturn(true);
+
+        assertThatThrownBy(() -> service.removeSession(PROFESSOR_EMAIL, 10L, 100L))
+                .hasMessageContaining("already has attendance");
+        assertThat(section.getSessions()).hasSize(1);
     }
 
     @Test
