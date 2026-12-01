@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getStudentDashboard } from '../api/studentApi.js'
 import PageHeader from '../components/PageHeader.jsx'
+import StudentClassList from '../components/StudentClassList.jsx'
 
 // Signed out (401), not a student (403), or sign-in not finished (400, e.g. no student ID yet):
 // the sign-in page sends everyone to the right place. Any other error is shown, so the page
@@ -39,8 +40,8 @@ export default function StudentDashboardPage() {
         <p>
           Student ID: <strong>{dashboard.studentNumber}</strong>
         </p>
-        <p className="muted">Your classes and attendance will appear here.</p>
       </section>
+      <StudentClassList />
     </main>
   )
 }

@@ -19,6 +19,9 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     /** E.g. the ACTIVE students, who get seats (FR-031) and new class meetings (FR-036). */
     List<Enrollment> findBySectionAndStatus(CourseSection section, EnrollmentStatus status);
 
+    /** FR-059: the class list entries linked to a student's account. */
+    List<Enrollment> findByStudent(edu.cit.checkedin.auth.User student);
+
     /** Every class list entry with this student ID, in any section (to link a student's account, FR-006). */
     List<Enrollment> findByStudentNumber(String studentNumber);
 }

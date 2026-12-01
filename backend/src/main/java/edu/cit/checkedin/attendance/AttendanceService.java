@@ -32,7 +32,8 @@ import edu.cit.checkedin.section.SectionService;
 /**
  * Seat-map attendance (FR-036 – FR-045): start a class meeting for a session on a date with every ACTIVE student
  * Present, save all statuses at once, open and edit past meetings, mark "No Class". Only in the professor's own
- * sections; changes only while the section isn't archived (NFR-010).
+ * sections; changes only while the section isn't archived (NFR-010). After a save, absence hours and the drop
+ * status are recomputed (AbsenceHoursService, FR-049, FR-050).
  */
 @Service
 public class AttendanceService {
@@ -47,17 +48,19 @@ public class AttendanceService {
     private final ClassMeetingRepository meetingRepository;
     private final AttendanceRecordRepository recordRepository;
     private final SeatPlanService seatPlanService;
+    private final AbsenceHoursService absenceHoursService;
     private final Clock clock;
 
     public AttendanceService(SectionService sectionService, AuthService authService, EnrollmentRepository enrollmentRepository,
                              ClassMeetingRepository meetingRepository, AttendanceRecordRepository recordRepository,
-                             SeatPlanService seatPlanService, Clock clock) {
+                             SeatPlanService seatPlanService, AbsenceHoursService absenceHoursService, Clock clock) {
         this.sectionService = sectionService;
         this.authService = authService;
         this.enrollmentRepository = enrollmentRepository;
         this.meetingRepository = meetingRepository;
         this.recordRepository = recordRepository;
         this.seatPlanService = seatPlanService;
+        this.absenceHoursService = absenceHoursService;
         this.clock = clock;
     }
 
@@ -117,6 +120,8 @@ public class AttendanceService {
             record.changeStatus(change.status(), professor, now);
         }
         meeting.setNoClass(request.noClass());
+        recordRepository.flush();
+        absenceHoursService.recompute(meeting.getSession().getSection()); // FR-049, FR-050
         return getMeeting(professorEmail, meetingId);
     }
 

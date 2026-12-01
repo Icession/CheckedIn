@@ -60,6 +60,8 @@ class AttendanceServiceTest {
     @Mock
     private SeatPlanService seatPlanService;
     @Mock
+    private AbsenceHoursService absenceHoursService;
+    @Mock
     private CourseSection section;
     @Mock
     private ClassSession session;
@@ -71,7 +73,7 @@ class AttendanceServiceTest {
     @BeforeEach
     void setUp() {
         service = new AttendanceService(sectionService, authService, enrollmentRepository, meetingRepository,
-                recordRepository, seatPlanService, Clock.fixed(TODAY.atTime(8, 0).atZone(MANILA).toInstant(), MANILA));
+                recordRepository, seatPlanService, absenceHoursService, Clock.fixed(TODAY.atTime(8, 0).atZone(MANILA).toInstant(), MANILA));
         lenient().when(sectionService.findOwnedSection(MARIA, 1L)).thenReturn(section);
         lenient().when(section.getSessions()).thenReturn(List.of(session));
         lenient().when(section.getProfessor()).thenReturn(maria);
@@ -130,6 +132,7 @@ class AttendanceServiceTest {
         assertThat(abadRecord.getStatus()).isEqualTo(AttendanceStatus.LATE);
         assertThat(cruzRecord.getUpdatedBy()).isSameAs(maria);
         assertThat(meeting.isNoClass()).isTrue();
+        verify(absenceHoursService).recompute(section); // FR-049
     }
 
     @Test

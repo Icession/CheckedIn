@@ -1,11 +1,12 @@
 // SectionPage — one section at /professor/sections/:sectionId (FR-010 – FR-015): its details,
 // its weekly sessions with their hours and room layouts, adding and removing sessions, editing and archiving,
-// and its class list (FR-024 – FR-028, ClassListCard).
+// its At Risk students (FR-051, AtRiskCard) and its class list (FR-024 – FR-028, ClassListCard).
 // An archived section is shown read-only (FR-011).
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { searchLayouts } from '../api/layoutApi.js'
 import { archiveSection, getSection, removeSession } from '../api/sectionApi.js'
+import AtRiskCard from '../components/AtRiskCard.jsx'
 import ClassListCard from '../components/ClassListCard.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import SessionForm from '../components/SessionForm.jsx'
@@ -105,6 +106,7 @@ export default function SectionPage() {
             {!section.archived && <SessionForm sectionId={section.sectionId} layouts={layouts} onAdded={loadSection} />}
           </section>
 
+          <AtRiskCard sectionId={section.sectionId} />
           <ClassListCard sectionId={section.sectionId} canChange={!section.archived} />
 
           {!section.archived && (

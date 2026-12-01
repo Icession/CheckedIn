@@ -22,3 +22,8 @@ export function getMeeting(meetingId) {
 export function saveAttendance(meetingId, noClass, records) {
   return apiPut(`/api/professor/meetings/${meetingId}`, { noClass, records })
 }
+
+/** FR-051: the section's students with 12 or more absence hours, highest first. */
+export function getAtRiskStudents(sectionId) {
+  return apiGet(`/api/professor/sections/${sectionId}/at-risk`)
+}

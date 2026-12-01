@@ -439,3 +439,9 @@ a.item-row:hover { border-color: var(--color-primary); background: var(--color-p
 .status-button:disabled { cursor: default; }
 .no-class-option { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .item-row--button { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+
+/* ---------- Absence hours (FR-051, FR-059 – FR-061) ---------- */
+.absence-totals { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 8px 0; }
+.meeting-chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.meeting-chip { padding: 2px 8px; border: 1px solid; border-radius: var(--radius); font-size: 0.85rem; }
+.meeting-chip--no-class { border-color: var(--color-border); color: var(--color-text-muted); }

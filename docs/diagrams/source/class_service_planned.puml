@@ -21,11 +21,6 @@ package "Services" #FAFAFA {
     + submit(recordId, reason, file) : ExcuseRequest
     + review(excuseId, approve, note)
   }
-  class AbsenceCalculator {
-    + computeMinutes(enrollment) : long
-    + convertedLates(lateCount) : int
-    + updateDropStatus(enrollment)
-  }
   class NotificationService {
     + checkThresholds(enrollment)
     + sendExcuseResult(excuse)
@@ -47,7 +42,6 @@ package "External Integration" #FAFAFA {
 RosterController --> ExportService
 ExcuseController --> ExcuseService
 
-AttendanceService --> AbsenceCalculator
 AttendanceService --> NotificationService
 ExcuseService --> AbsenceCalculator
 ExcuseService --> NotificationService

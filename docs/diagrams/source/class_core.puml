@@ -4,7 +4,7 @@ skinparam nodesep 20
 left to right direction
 skinparam ranksep 60
 
-' Increment 3: the core flow (class list, seat plans and attendance so far; absence hours come next)
+' Increment 3: the core flow (class list, seat plans, attendance, absence hours and the student's page)
 
 package "Controllers (REST API)" #FAFAFA {
   class ClassListController {
@@ -15,6 +15,12 @@ package "Controllers (REST API)" #FAFAFA {
     + previewImport(sectionId, file)
     + saveImport(sectionId, request)
     + downloadTemplate()
+  }
+  class AbsenceController {
+    + atRisk(sectionId)
+  }
+  class StudentDashboardController {
+    + getEnrollments()
   }
   class AttendanceController {
     + listMeetings(sectionId, sessionId)
@@ -57,6 +63,18 @@ package "Services" #FAFAFA {
     + autoArrange(email, sectionId, sessionId, request)
     + placeStudent(email, sectionId, sessionId, seatId, enrollmentId)
     + unassignSeat(email, sectionId, sessionId, seatId)
+  }
+  class AbsenceHoursService {
+    + recompute(section)
+    + atRisk(email, sectionId) : List<AtRiskStudentResponse>
+    + resultOf(records) : Result
+    + remainingHours(absenceHours) : double
+  }
+  class AbsenceCalculator <<helper>> {
+    + {static} calculate(marks, latesPerAbsence) : Result
+  }
+  class StudentAttendanceService {
+    + myEnrollments(email) : List<StudentEnrollmentResponse>
   }
   class AttendanceService {
     + listMeetings(email, sectionId, sessionId)
@@ -137,6 +155,11 @@ SeatAssignment --> Enrollment
 AttendanceController --> AttendanceService
 AttendanceService --> SectionService
 AttendanceService --> SeatPlanService : seat map
+AttendanceService --> AbsenceHoursService : recompute after save
+AbsenceController --> AbsenceHoursService
+AbsenceHoursService --> AbsenceCalculator
+StudentDashboardController --> StudentAttendanceService
+StudentAttendanceService --> AbsenceHoursService
 AttendanceService ..> ClassMeeting
 ClassMeeting "1" *-- "many" AttendanceRecord
 AttendanceRecord --> Enrollment
