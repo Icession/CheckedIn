@@ -2,7 +2,7 @@
 // Node's built-in test runner (no extra library). Run them with: npm test
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { backupKey, readBackup, removeBackup, writeBackup } from './draftBackup.js'
+import { backupKey, backupStep, readBackup, removeBackup, writeBackup } from './draftBackup.js'
 import { formatTimeOfDay } from './format.js'
 
 // A pretend localStorage, and one that refuses everything (like a blocked or full localStorage)
@@ -50,6 +50,21 @@ describe('keeping unsaved work in the browser', () => {
 
     assert.equal(readBackup(storage, 'broken'), null)
     assert.equal(readBackup(storage, 'old'), null)
+  })
+})
+
+describe('an old copy that is offered (Restore / Discard)', () => {
+  test('while nothing changed, the old copy is left alone', () => {
+    assert.equal(backupStep({ hasOffer: true, workChanged: false, hasChanges: true }), 'offer')
+  })
+
+  test('bug fix: editing while the old copy is offered keeps the NEW work (it used to stop all copies)', () => {
+    assert.equal(backupStep({ hasOffer: true, workChanged: true, hasChanges: true }), 'write')
+  })
+
+  test('without an offer: a copy while there are unsaved changes, none when everything is saved', () => {
+    assert.equal(backupStep({ hasOffer: false, workChanged: true, hasChanges: true }), 'write')
+    assert.equal(backupStep({ hasOffer: false, workChanged: true, hasChanges: false }), 'remove')
   })
 })
 

@@ -36,6 +36,17 @@ export function writeBackup(storage, key, data, now = new Date()) {
   }
 }
 
+/**
+ * What to do with the kept copy after a render: 'offer' (leave the old copy alone while Restore / Discard is shown),
+ * 'write' (keep a copy of the current work) or 'remove' (nothing is unsaved). An old copy is offered only until
+ * the first change: editing means the professor carried on from the saved version, so the new work must be kept.
+ * (Bug fix: before, ignoring the Restore bar stopped every new copy, and F5 brought back the old work.)
+ */
+export function backupStep({ hasOffer, workChanged, hasChanges }) {
+  if (hasOffer && !workChanged) return 'offer'
+  return hasChanges ? 'write' : 'remove'
+}
+
 export function removeBackup(storage, key) {
   try {
     storage?.removeItem(key)

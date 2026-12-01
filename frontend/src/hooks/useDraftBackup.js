@@ -2,13 +2,13 @@
 // - While there are unsaved changes, every change is copied to localStorage under `name` (with the time);
 //   when nothing is unsaved any more, the copy is removed (see utils/draftBackup.js).
 // - On opening the page, a copy that differs from the saved version is offered (`offer` = { savedAt, data })
-//   until the professor picks restore() or discard(). Until then no new copy is written, so the offered one
-//   can't be overwritten by accident.
+//   until the professor picks restore() or discard(), or changes something (then the new work is kept instead;
+//   see backupStep). While it is offered and nothing changed, no new copy is written over it.
 // - While there are unsaved changes, closing the tab or reloading asks first (beforeunload), and so does
 //   following a link inside the app, e.g. "Back to room layouts".
 // - clear() removes the copy after a successful save.
 import { useEffect, useState } from 'react'
-import { backupKey, readBackup, removeBackup, writeBackup } from '../utils/draftBackup.js'
+import { backupKey, backupStep, readBackup, removeBackup, writeBackup } from '../utils/draftBackup.js'
 
 const LEAVE_QUESTION = 'You have unsaved changes. Leave this page anyway? (A copy stays in this browser for later.)'
 
@@ -32,15 +32,15 @@ export default function useDraftBackup({ name, work, hasChanges, matchesSaved })
     return backup && !matchesSaved(backup.data) ? backup : null
   })
 
-  // A copy on every change (or none when nothing is unsaved), but never over a copy that is being offered
+  // The work as the page opened: any change after that ends the offer of the old copy
+  const [workWhenOpened] = useState(work)
+  const step = backupStep({ hasOffer: offer !== null, workChanged: work !== workWhenOpened, hasChanges })
+
+  // A copy on every change (or none when nothing is unsaved), but not over an old copy that is still offered
   useEffect(() => {
-    if (offer) return
-    if (hasChanges) {
-      writeBackup(browserStorage(), key, work)
-    } else {
-      removeBackup(browserStorage(), key)
-    }
-  }, [key, work, hasChanges, offer])
+    if (step === 'write') writeBackup(browserStorage(), key, work)
+    if (step === 'remove') removeBackup(browserStorage(), key)
+  }, [key, work, step])
 
   // Closing the tab or reloading with unsaved changes: the browser asks first
   useEffect(() => {
@@ -70,7 +70,7 @@ export default function useDraftBackup({ name, work, hasChanges, matchesSaved })
   }, [hasChanges])
 
   return {
-    offer,
+    offer: step === 'offer' ? offer : null,
     // Restore button: returns the kept data, and copies are written again from now on
     restore() {
       setOffer(null)

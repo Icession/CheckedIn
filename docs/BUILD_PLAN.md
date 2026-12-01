@@ -135,6 +135,8 @@ Requirement IDs: "Increment 2 / SRS v1.4" until the SRS v1.4 numbers are final.
       bar. Only the drawing turns; stored rows and columns stay the same (row 0 = front)
 - [ ] Unsaved work kept in this browser (localStorage) and offered after a refresh (Restore / Discard);
       a warning before closing, reloading or following a link while there are unsaved changes
+- [x] Fix (Increment 3): an old unsaved copy offered with Restore / Discard stopped every new copy, so F5 brought
+      back the old work. Now the first change ends the offer and the new work is kept (`backupStep`, tested)
 - [ ] Select tool that selects or unselects by dragging (Esc clears), keyboard shortcuts Q W E R T A S and Z to undo
 - [ ] Builder layout: one toolbar, the grid with a side panel (legend and counts, or numbering),
       a bottom bar with Save, Undo and the one message spot that stays visible; the side panel moves below the grid on phones
