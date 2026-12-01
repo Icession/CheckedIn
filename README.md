@@ -26,11 +26,27 @@ Built in Phase 1 (see [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md)). Backend paths
 | Roles | Professors are the emails listed in `PROFESSOR_EMAILS` in `backend/.env` (FR-004); everyone else is a student. The role is checked again on every request (FR-008). | `auth/RoleService.java`, `common/SecurityConfig.java` |
 | Login and logout | Plain error messages for a wrong, expired or already used code, too many wrong tries, a non-`@cit.edu` email, and a GitHub account without a verified `@cit.edu` email. A signed-in user gets an HttpOnly session cookie that lasts 8 hours (NFR-009). Sign out ends the session and deletes the cookie. | `auth/AuthController.java`, `auth/SessionService.java`, `auth/EmailAddressChecker.java`, `auth/GitHubLoginHandler.java`, `pages/SignInPage.jsx`, `components/SignOutButton.jsx` |
 | Role dashboards | `/professor` and `/student`. After sign-in, each user is sent to their own dashboard. The backend answers 403 when one role calls the other role's API (`SecurityConfig`), and the pages send signed-out or wrong-role users back to the sign-in page. | `common/SecurityConfig.java`, `student/StudentDashboardController.java`, `App.jsx`, `pages/ProfessorDashboardPage.jsx`, `pages/StudentDashboardPage.jsx` |
+| Navigation menu and frontend access control | Every signed-in page has a menu with only the pages of the user's role (professor: Dashboard, New section; student: Dashboard), the user's name with a Professor or Student badge, and Sign out; the current page is highlighted. A frontend route guard (`RequireRole`) sends signed-out users (or users who have not finished signing in) to the sign-in page and the other role to their own dashboard, showing "Loading…" while it checks (FR-008). The backend's 401/403 rules stay the real protection. | `components/PageHeader.jsx`, `components/RequireRole.jsx` (used in `App.jsx`), `utils/roles.js`, `hooks/useCurrentUser.js` |
 
 **To run it:** copy `backend/.env.example` to `backend/.env` and fill it in (see "Set up the database",
 "Set up Brevo for emails" and "Set up GitHub sign-in" below). Then start the backend with `.\mvnw.cmd spring-boot:run`
 in the `backend` folder, and the frontend with `npm install` (first time only) and `npm run dev` in the `frontend`
 folder. Open http://localhost:5173. The full steps are in "Run the project (Windows)".
+
+## Project Increment 2 – User Profile and Password Management
+
+Built on branches `feature/*` → `develop` → `main` (see "How we use Git branches" below). CheckedIn was
+passwordless; Increment 2 **adds** password sign-in as a third way to sign in. Email code and GitHub sign-in
+keep working as before. Progress: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) ("Increment 2").
+
+| Requirement | What we built | Where the code is |
+|---|---|---|
+| View profile | `/profile` for professors and students, linked in the menu ("Profile"). Shows the email, role, student ID (students) and the day the account was created. Email, role and student ID are read-only: the email is the sign-in identity, the role comes from `PROFESSOR_EMAILS`, and the student ID links to class records. | `profile/ProfileController.java` (`GET /api/profile`), `profile/ProfileService.java`, `pages/ProfilePage.jsx`, `components/ProfileDetails.jsx` |
+| Edit profile | First and last name can be changed: required, trimmed, 1–50 letters, spaces, hyphens, apostrophes and periods ("Ma. Cristina", "Dela Cruz"). Checked on the page and again on the server (400 with a plain message). `GET`/`PUT /api/profile` always use the signed-in user from the session, never a user ID in the URL or body, so nobody can edit someone else's profile. | `profile/dto/UpdateProfileRequest.java`, `auth/NameRules.java`, `components/ProfileNameForm.jsx`, `utils/nameRules.js` |
+| Password sign-in | A third way to sign in, next to the email code and GitHub (which keep working): "Sign in with password instead" on the sign-in page. A wrong email, a wrong password and an account without a password all get the same "Email or password is incorrect.", so nobody can find out which emails have accounts. After 5 wrong passwords for one email, password sign-in for that email is blocked for 15 minutes (`password_lockouts`; numbers in `application.properties`). A right password starts the same HttpOnly 8-hour session. | `password/PasswordController.java` (`POST /api/auth/password/sign-in`), `password/PasswordSignInService.java`, `password/PasswordLockout.java`, `components/PasswordSignInForm.jsx` |
+| Secure password storage | Passwords are stored only as BCrypt hashes in `users.password_hash` (the existing `PasswordEncoder`); a database rule (`users_password_hash_is_bcrypt`) refuses anything else, and no API response contains the hash. Rules on the page and on the server: 8–64 characters, at least one letter and one number, not the email, and "Confirm password" must match. New accounts (email code or GitHub) create their first password on the name form. | `auth/User.java`, `password/PasswordRules.java`, `auth/AuthService.java` (`saveName`), `components/NameForm.jsx`, `utils/passwordRules.js` |
+| Forgot / reset password | "Forgot password?" on the sign-in page opens `/forgot-password`. The answer is always "If that email has an account, we sent a reset link", so it never shows which emails have accounts. Brevo emails a link to `/reset-password?token=…`: the token is 256 random bits, only its SHA-256 hash is stored (`password_reset_tokens`), it works once and for 30 minutes, and one email can ask for at most 3 links per 15 minutes. Saving a new password uses up every open link of that user; a used, expired or unknown link gets a clear message. This is also how an account from before Increment 2 sets its first password. | `password/PasswordResetService.java`, `password/PasswordResetToken.java`, `integration/EmailTemplate.java`, `pages/ForgotPasswordPage.jsx`, `pages/ResetPasswordPage.jsx` |
+| Change password | On the profile page: current password (checked with BCrypt), new password and confirm (same rules, and it must differ from the current one). Afterwards the old password no longer works and open reset links are used up; the user stays signed in. Accounts without a password see "Set a password" with a link to "Forgot password?". | `password/PasswordChangeService.java` (`PUT /api/profile/password`), `components/ChangePasswordForm.jsx`, `pages/ProfilePage.jsx` |
 
 ## Tech stack
 
@@ -120,6 +136,10 @@ BREVO_SENDER_NAME=CheckedIn
 
 The API key is a secret. Keep it only in `backend/.env`, which git ignores (NFR-011).
 Without these settings the app still runs; it just cannot send emails.
+
+The "Set your CheckedIn password" email (Increment 2) links to the frontend. Locally that is
+`http://localhost:5173` and nothing needs to be set; on a deployed site, add `FRONTEND_URL=https://your-site` to
+`backend/.env`.
 
 ### Step 5: Send a test email
 
@@ -243,6 +263,19 @@ cd backend
 cd frontend
 npm test                    # unit tests of the helper functions (Node's built-in test runner)
 ```
+
+## How we use Git branches
+
+`main` only gets finished increments. Nobody commits to `main` or straight to `develop`:
+
+1. **Feature branch:** each feature starts from `develop`, e.g. `git switch develop`, `git pull`,
+   `git switch -c feature/user-profile`. Documentation-only work uses `docs/...`.
+2. **Pull request into `develop`:** when the feature is done and tested, open a pull request into
+   `develop`, merge it with **Create a merge commit** (not squash or rebase), and delete the feature branch.
+3. **Release:** at the end of an increment, one pull request `develop` → `main` (e.g. "Increment 2
+   release"), also merged with **Create a merge commit**.
+
+`feature/room-layouts` holds unfinished Phase 3 work and is not merged until Phase 3 is done.
 
 ## Troubleshooting
 
