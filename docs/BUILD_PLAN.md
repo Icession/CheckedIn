@@ -115,39 +115,42 @@ Requirement IDs: "Increment 2 / SRS v1.4" until the SRS v1.4 numbers are final.
   - [x] Profile shows the student ID only for students (a professor's leftover student ID is hidden).
 - [ ] Release: one pull request `develop` → `main` ("Increment 2 release")
 
-## Phase 3 — Room and lab layout builder (Feature 3: FR-017 – FR-023)
+## Phase 3 — Room and lab layout builder (Feature 3: FR-017 – FR-023) ✅
 
-- [ ] `RoomLayout` and `Seat` entities, `CellType` enum (SEAT, WORKSTATION, TABLE, AISLE, NO_CHAIR)
-- [ ] Layout builder page: set rows/columns, paint cells with a tool palette
-- [ ] Auto-number workstations, no duplicates (FR-019)
-- [ ] Auto-number: prefix (e.g. "PC-"), start number, reading or snake order, all seats or only the
+- [x] `RoomLayout` and `Seat` entities, `CellType` enum (SEAT, WORKSTATION, TABLE, AISLE, NO_CHAIR)
+- [x] Layout builder page: set rows/columns, paint cells with a tool palette
+- [x] Auto-number workstations, no duplicates (FR-019)
+- [x] Auto-number: prefix (e.g. "PC-"), start number, reading or snake order, all seats or only the
       selected cells; labels are plain numbers (PC-1, not PC-01); duplicates refused when typed and shown in red (FR-019)
-- [ ] "Apply to" (workstations / seats / both, each with its own prefix), two numbers per type: "Start at"
+- [x] "Apply to" (workstations / seats / both, each with its own prefix), two numbers per type: "Start at"
       (set only by the professor; Auto-number of all cells starts there, so it gives the same result every time)
       and "Next" (the counter for dragging and for numbering a selected block; afterwards last number + 1)
-- [ ] Numbering by dragging the Number tool as a renumbering brush: each cell once per drag; untouched seats of
+- [x] Numbering by dragging the Number tool as a renumbering brush: each cell once per drag; untouched seats of
       the same type give up their label and are marked; the other type's labels block (FR-019)
-- [ ] Changing the room size (live: 400 ms after typing stops, at once with the ▲▼ arrows) continues the pattern
+- [x] Changing the room size (live: 400 ms after typing stops, at once with the ▲▼ arrows) continues the pattern
       of cells and renumbers every seat from Start at, as one undo step; no old labels come back as duplicates
-- [ ] Numbering order: "Start from" a corner (front/back row, left/right side of the screen) and "Direction"
+- [x] Numbering order: "Start from" a corner (front/back row, left/right side of the screen) and "Direction"
       (same direction or snake)
-- [ ] The room is shown from the teacher's desk: turned around, the front row at the bottom next to the board
+- [x] The room is shown from the teacher's desk: turned around, the front row at the bottom next to the board
       bar. Only the drawing turns; stored rows and columns stay the same (row 0 = front)
-- [ ] Unsaved work kept in this browser (localStorage) and offered after a refresh (Restore / Discard);
+- [x] Unsaved work kept in this browser (localStorage) and offered after a refresh (Restore / Discard);
       a warning before closing, reloading or following a link while there are unsaved changes
 - [x] Fix (Increment 3): an old unsaved copy offered with Restore / Discard stopped every new copy, so F5 brought
       back the old work. Now the first change ends the offer and the new work is kept (`backupStep`, tested)
-- [ ] Select tool that selects or unselects by dragging (Esc clears), keyboard shortcuts Q W E R T A S and Z to undo
-- [ ] Builder layout: one toolbar, the grid with a side panel (legend and counts, or numbering),
+- [x] Select tool that selects or unselects by dragging (Esc clears), keyboard shortcuts Q W E R T A S and Z to undo
+- [x] Builder layout: one toolbar, the grid with a side panel (legend and counts, or numbering),
       a bottom bar with Save, Undo and the one message spot that stays visible; the side panel moves below the grid on phones
 
 > FR-019 now covers numbering with a prefix (e.g. PC-1 … PC-56), separate numbering for seats and
 > workstations, numbering by dragging, and renumbering when the room size changes. Update the FR-019
 > wording in the SRS after Phase 3.
-- [ ] Usable seat count, only SEAT and WORKSTATION (FR-020)
-- [ ] Reuse layouts by room name; only the creator edits (FR-021)
-- [ ] Link in-person and hybrid sessions to a layout (FR-015); older sessions get a "Choose layout" action
-- [ ] "Front of room" marker above the grid (FR-023)
+- [x] Usable seat count, only SEAT and WORKSTATION (FR-020)
+- [x] Reuse layouts by room name; only the creator edits (FR-021)
+- [x] Link in-person and hybrid sessions to a layout (FR-015); older sessions get a "Choose layout" action
+- [x] Database rules (Increment 3): in-person and hybrid sessions must have a layout
+      (`class_sessions_in_person_or_hybrid_needs_layout`); the old auto-made `class_sessions_day_of_week_check`
+      (it allowed SUNDAY) is dropped, `class_sessions_day_monday_to_saturday` stays
+- [x] "Front of room" marker below the grid, seen from the teacher's desk (FR-023)
 
 > FR-022 (warn before a layout change removes a seat with a student) moved to Phase 5, because
 > there are no seat assignments yet. Seats keep their `seat_id` when a layout is edited, so Phase 5 can add it.

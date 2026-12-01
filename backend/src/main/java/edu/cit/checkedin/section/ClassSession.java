@@ -35,6 +35,9 @@ import edu.cit.checkedin.layout.RoomLayout;
 // FR-015: online and field sessions never have a room layout
 @Check(name = "class_sessions_layout_only_in_person_or_hybrid",
         constraints = "layout_id IS NULL OR delivery_mode IN ('IN_PERSON', 'HYBRID')")
+// FR-015: and the other way round, in-person and hybrid sessions must have a layout
+@Check(name = "class_sessions_in_person_or_hybrid_needs_layout",
+        constraints = "layout_id IS NOT NULL OR delivery_mode IN ('ONLINE', 'FIELD')")
 public class ClassSession {
 
     @Id
