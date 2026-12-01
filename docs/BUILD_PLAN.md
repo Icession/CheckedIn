@@ -161,13 +161,13 @@ Done when: you can draw NGE207 as a lab and GLE201 as a lecture room with tables
 
 ## Phase 4 — Class list import (Feature 4: FR-024 – FR-029)
 
-- [ ] `Enrollment` entity, `EnrollmentStatus` enum
-- [ ] Upload .xlsx (library: Apache POI `poi-ooxml`), preview rows with errors, confirm import
-- [ ] Add, edit, remove a single student
-- [ ] Link student accounts to enrollments with the same student ID and flag last-name mismatches
+- [x] `Enrollment` entity, `EnrollmentStatus` enum
+- [x] Upload .xlsx (library: Apache POI `poi-ooxml`), preview rows with errors, confirm import
+- [x] Add, edit, remove a single student
+- [x] Link student accounts to enrollments with the same student ID and flag last-name mismatches
       (FR-006, FR-007), both when a class list is imported and when a student links their ID later
       (`AuthService.linkStudentNumber`). Moved here from step 1h
-- [ ] Downloadable blank template
+- [x] Downloadable blank template
 
 Done when: importing a 42-row Excel file shows a preview and saves only valid rows.
 
