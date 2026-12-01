@@ -48,6 +48,15 @@ keep working as before. Progress: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) ("I
 | Forgot / reset password | "Forgot password?" on the sign-in page opens `/forgot-password`. The answer is always "If that email has an account, we sent a reset link", so it never shows which emails have accounts. Brevo emails a link to `/reset-password?token=…`: the token is 256 random bits, only its SHA-256 hash is stored (`password_reset_tokens`), it works once and for 30 minutes, and one email can ask for at most 3 links per 15 minutes. Saving a new password uses up every open link of that user; a used, expired or unknown link gets a clear message. This is also how an account from before Increment 2 sets its first password. | `password/PasswordResetService.java`, `password/PasswordResetToken.java`, `integration/EmailTemplate.java`, `pages/ForgotPasswordPage.jsx`, `pages/ResetPasswordPage.jsx` |
 | Change password | On the profile page: current password (checked with BCrypt), new password and confirm (same rules, and it must differ from the current one). Afterwards the old password no longer works and open reset links are used up; the user stays signed in. Accounts without a password see "Set a password" with a link to "Forgot password?". | `password/PasswordChangeService.java` (`PUT /api/profile/password`), `components/ChangePasswordForm.jsx`, `pages/ProfilePage.jsx` |
 
+## Project Increment 3 – Core System Features
+
+Built step by step on `feature/*` branches into `develop` (see "How we use Git branches" below): room layout →
+class list → seats → attendance → absence hours → student page. Progress: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
+
+| Requirement | What we built | Where the code is |
+|---|---|---|
+| Room layouts (FR-015, FR-017 – FR-023) | Layout builder (seats, workstations, tables, aisles, numbering, teacher's view), shared layouts by room name, a layout for every in-person and hybrid session (also a database rule). Unsaved work survives a refresh. | `layout/`, `components/Layout*.jsx`, `hooks/useDraftBackup.js` |
+
 ## Tech stack
 
 - **Backend:** Java 17, Spring Boot 3.3, Maven, Spring Data JPA
@@ -309,3 +318,6 @@ npm test                    # unit tests of the helper functions (Node's built-i
 | The table editor refuses a `student_number` with `users_student_number_format` | The database only accepts a real NULL or an ID in the format `00-0000-000` (a CHECK rule, so a typed `NULL` can't be saved as text). To empty the cell, use **Set to NULL** instead of typing |
 | A student sees "This student ID is already linked to another account" | Another account already uses that ID. In the Supabase table viewer, search `users` for that `student_number` to see which account has it |
 | The table editor refuses a class session with `class_sessions_day_monday_to_saturday` or `class_sessions_end_after_start` | The database only accepts sessions from `MONDAY` to `SATURDAY` (in capital letters, full names) whose `end_time` is later than the `start_time` (CHECK rules, FR-012, FR-013). Add or remove sessions on the section page instead |
+| The table editor refuses a change with `class_sessions_layout_only_in_person_or_hybrid` or `class_sessions_in_person_or_hybrid_needs_layout` | Only in-person and hybrid sessions may have a `layout_id`, and they must have one (FR-015). Choose layouts on the section page instead |
+| The table editor refuses a seat with `seats_unique_label_per_layout`, `seats_label_only_on_usable_cells` or `seats_one_cell_per_spot` | One layout can't use the same seat number twice, only seats and workstations have a number, and each grid spot has one cell (FR-018, FR-019). Change layouts in the layout builder (**Room layouts** on the professor dashboard) instead |
+| "There is already a layout for NGE207" | Room names are unique and layouts are shared (FR-021). Search for the room under **Room layouts** and use that layout for your sessions; only the professor who drew it can change it |

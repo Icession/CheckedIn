@@ -12,6 +12,7 @@ export const NAV_LINKS = {
   PROFESSOR: [
     { to: '/professor', label: 'Dashboard' },
     { to: '/professor/sections/new', label: 'New section' },
+    { to: '/professor/layouts', label: 'Room layouts' },
     { to: '/profile', label: 'Profile' },
   ],
   STUDENT: [
