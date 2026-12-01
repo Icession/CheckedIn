@@ -5,7 +5,6 @@ skinparam ranksep 55
 
 package "Controllers (REST API)" #FAFAFA {
   class RosterController {
-    + previewImport(sectionId, file)
     + autoArrange(sessionId, options)
     + exportAttendance(sectionId)
   }
@@ -20,10 +19,6 @@ package "Controllers (REST API)" #FAFAFA {
 }
 
 package "Services" #FAFAFA {
-  class ClassListImportService {
-    + parse(file) : ImportPreview
-    + confirm(sectionId, rows) : ImportResult
-  }
   class SeatArrangementService {
     + autoArrange(sessionId, corner, direction)
   }
@@ -61,7 +56,6 @@ package "External Integration" #FAFAFA {
   class BrevoEmailService
 }
 
-RosterController --> ClassListImportService
 RosterController --> SeatArrangementService
 RosterController --> ExportService
 AttendanceController --> AttendanceService

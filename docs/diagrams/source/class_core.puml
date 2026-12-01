@@ -1,0 +1,79 @@
+@startuml
+!include cls_style.iuml
+skinparam nodesep 20
+left to right direction
+skinparam ranksep 60
+
+' Increment 3: the core flow (class list now; seats, attendance and absence hours are added step by step)
+
+package "Controllers (REST API)" #FAFAFA {
+  class ClassListController {
+    + listStudents(sectionId)
+    + addStudent(sectionId, request)
+    + updateStudent(sectionId, enrollmentId, request)
+    + removeStudent(sectionId, enrollmentId)
+    + previewImport(sectionId, file)
+    + saveImport(sectionId, request)
+    + downloadTemplate()
+  }
+}
+
+package "Services" #FAFAFA {
+  class EnrollmentService {
+    + listStudents(email, sectionId)
+    + addStudent(email, sectionId, request)
+    + updateStudent(email, sectionId, enrollmentId, request)
+    + removeStudent(email, sectionId, enrollmentId)
+  }
+  class ClassListService {
+    + preview(email, sectionId, file) : ClassListPreviewResponse
+    + save(email, sectionId, request) : ImportResultResponse
+  }
+  class EnrollmentLinker {
+    + linkAccountTo(enrollment)
+    + linkEnrollmentsOf(student)
+  }
+  class ClassListExcel <<helper>> {
+    + read(file) : List<ClassListRow>
+    + template() : byte[]
+  }
+  class ClassListChecker <<helper>> {
+    + check(rows, idsInSection) : List<ClassListPreviewRow>
+  }
+  class SectionService {
+    + findOwnedSection(email, sectionId)
+    + requireNotArchived(section)
+  }
+  class AuthService {
+    + linkStudentNumber(email, number)
+  }
+}
+
+package "Entities" #FAFAFA {
+  class Enrollment {
+    - studentNumber : String
+    - lastName : String
+    - firstName : String
+    - status : EnrollmentStatus
+    - nameMismatch : boolean
+    + linkStudent(account)
+  }
+  enum EnrollmentStatus {
+    ACTIVE
+    DROPPED
+  }
+}
+
+ClassListController --> EnrollmentService
+ClassListController --> ClassListService
+ClassListController ..> ClassListExcel
+EnrollmentService --> SectionService
+EnrollmentService --> EnrollmentLinker
+ClassListService --> SectionService
+ClassListService --> EnrollmentLinker
+ClassListService ..> ClassListExcel
+ClassListService ..> ClassListChecker
+AuthService --> EnrollmentLinker
+EnrollmentLinker ..> Enrollment
+Enrollment --> EnrollmentStatus
+@enduml
