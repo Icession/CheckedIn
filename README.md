@@ -56,6 +56,7 @@ class list → seats → attendance → absence hours → student page. Progress
 | Requirement | What we built | Where the code is |
 |---|---|---|
 | Room layouts (FR-015, FR-017 – FR-023) | Layout builder (seats, workstations, tables, aisles, numbering, teacher's view), shared layouts by room name, a layout for every in-person and hybrid session (also a database rule). Unsaved work survives a refresh. | `layout/`, `components/Layout*.jsx`, `hooks/useDraftBackup.js` |
+| Class list (FR-006, FR-007, FR-024 – FR-028) | Upload an .xlsx (up to 5 MB) with Student ID, Last Name, First Name; a preview marks missing fields, a bad ID format, duplicates in the file and IDs already in the section; saving keeps only valid rows and reports added and skipped. Add, edit or remove one student; blank template. Entries are linked to the student account with the same ID (whichever comes first), and a different last name is flagged. | `enrollment/`, `components/ClassListCard.jsx`, `ClassListImport.jsx`, `ClassListTable.jsx` |
 
 ## Tech stack
 

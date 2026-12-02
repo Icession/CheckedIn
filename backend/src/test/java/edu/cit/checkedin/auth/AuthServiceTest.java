@@ -28,6 +28,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import edu.cit.checkedin.auth.dto.CurrentUserResponse;
+import edu.cit.checkedin.enrollment.EnrollmentLinker;
 import edu.cit.checkedin.auth.dto.SaveNameRequest;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -52,6 +53,8 @@ class AuthServiceTest {
     private UserRepository userRepository;
     @Mock
     private LoginCodeService loginCodeService;
+    @Mock
+    private EnrollmentLinker enrollmentLinker;
 
     private AuthService service;
 
@@ -59,7 +62,7 @@ class AuthServiceTest {
     void setUp() {
         // The real RoleService (RoleServiceTest tests the list rules themselves)
         RoleService roleService = new RoleService(new EmailAddressChecker(List.of("cit.edu")), List.of(PROFESSOR_EMAIL));
-        service = new AuthService(userRepository, loginCodeService, roleService, PASSWORD_ENCODER,
+        service = new AuthService(userRepository, loginCodeService, roleService, PASSWORD_ENCODER, enrollmentLinker,
                 Clock.fixed(NOW.atZone(MANILA).toInstant(), MANILA));
     }
 
@@ -269,6 +272,7 @@ class AuthServiceTest {
         assertThat(student.getStudentNumber()).isEqualTo("12-3456-789");
         assertThat(result.studentNumber()).isEqualTo("12-3456-789");
         assertThat(result.needsStudentId()).isFalse();
+        verify(enrollmentLinker).linkEnrollmentsOf(student); // FR-006: their class list entries get linked
     }
 
     @Test

@@ -29,6 +29,12 @@ export function apiPut(path, body) {
   })
 }
 
+/** Uploads a file (multipart form data, e.g. a class list .xlsx) and returns the JSON answer. */
+export function apiUpload(path, formData) {
+  // No Content-Type header: the browser adds the multipart boundary itself
+  return sendRequest(path, { method: 'POST', body: formData })
+}
+
 /** Sends a DELETE request. Returns null (the backend answers 204 No Content). */
 export function apiDelete(path) {
   return sendRequest(path, { method: 'DELETE' })
