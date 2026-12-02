@@ -3,8 +3,11 @@ package edu.cit.checkedin.attendance;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Month;
+import java.time.format.TextStyle;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -77,9 +80,7 @@ public class AttendanceService {
         CourseSection section = sectionService.findOwnedSection(professorEmail, sectionId);
         sectionService.requireNotArchived(section);
         ClassSession session = findSession(section, sessionId);
-        if (date.isAfter(LocalDate.now(clock))) {
-            throw badRequest("Attendance can't be taken for a future date. Choose today or an earlier date.");
-        }
+        requireValidMeetingDate(section, session, date);
         ClassMeeting meeting = meetingRepository.findBySessionAndMeetingDate(session, date).orElseGet(() -> {
             ClassMeeting newMeeting = meetingRepository.save(new ClassMeeting(session, date));
             enrollmentRepository.findBySectionAndStatus(section, EnrollmentStatus.ACTIVE)
@@ -87,6 +88,24 @@ public class AttendanceService {
             return newMeeting;
         });
         return getMeeting(professorEmail, meeting.getMeetingId());
+    }
+
+    // FR-036: a meeting date is today or earlier, inside the section's school year, and on the session's weekday
+    private void requireValidMeetingDate(CourseSection section, ClassSession session, LocalDate date) {
+        if (date.isAfter(LocalDate.now(clock))) {
+            throw badRequest("Attendance can't be taken for a future date. Choose today or an earlier date.");
+        }
+        int firstYear = Integer.parseInt(section.getSchoolYear().substring(0, 4));
+        LocalDate yearStart = LocalDate.of(firstYear, Month.JUNE, 1); // CIT-U school year: June 1 to May 31
+        LocalDate yearEnd = LocalDate.of(firstYear + 1, Month.MAY, 31);
+        if (date.isBefore(yearStart) || date.isAfter(yearEnd)) {
+            throw badRequest("This section is for school year " + section.getSchoolYear() + ". Pick a date from "
+                    + "June 1, " + firstYear + " to May 31, " + (firstYear + 1) + ".");
+        }
+        if (date.getDayOfWeek() != session.getDayOfWeek()) {
+            String day = session.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+            throw badRequest("This session meets on " + day + "s. Pick a " + day + ".");
+        }
     }
 
     @Transactional(readOnly = true)

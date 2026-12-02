@@ -80,6 +80,8 @@ class AttendanceServiceTest {
         lenient().when(section.getSectionId()).thenReturn(1L);
         lenient().when(session.getSessionId()).thenReturn(5L);
         lenient().when(session.getSection()).thenReturn(section);
+        lenient().when(session.getDayOfWeek()).thenReturn(java.time.DayOfWeek.WEDNESDAY); // TODAY is a Wednesday
+        lenient().when(section.getSchoolYear()).thenReturn("2026-2027");
         lenient().when(authService.requireAccount(MARIA)).thenReturn(maria);
     }
 
@@ -115,6 +117,19 @@ class AttendanceServiceTest {
     void attendanceCanNotBeTakenForAFutureDate() {
         assertThatThrownBy(() -> service.startMeeting(MARIA, 1L, 5L, TODAY.plusDays(1)))
                 .hasMessageContaining("can't be taken for a future date");
+    }
+
+    @Test
+    void aDateOnAnotherWeekdayIsRefused() {
+        assertThatThrownBy(() -> service.startMeeting(MARIA, 1L, 5L, TODAY.minusDays(1)))
+                .hasMessageContaining("This session meets on Wednesdays. Pick a Wednesday.");
+    }
+
+    @Test
+    void aDateOutsideTheSchoolYearIsRefused() {
+        // May 27, 2026 is a Wednesday, but school year 2026-2027 starts on June 1, 2026
+        assertThatThrownBy(() -> service.startMeeting(MARIA, 1L, 5L, LocalDate.of(2026, 5, 27)))
+                .hasMessageContaining("Pick a date from June 1, 2026 to May 31, 2027");
     }
 
     @Test

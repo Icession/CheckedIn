@@ -161,13 +161,13 @@ Done when: you can draw NGE207 as a lab and GLE201 as a lecture room with tables
 
 ## Phase 4 — Class list import (Feature 4: FR-024 – FR-029)
 
-- [ ] `Enrollment` entity, `EnrollmentStatus` enum
-- [ ] Upload .xlsx (library: Apache POI `poi-ooxml`), preview rows with errors, confirm import
-- [ ] Add, edit, remove a single student
-- [ ] Link student accounts to enrollments with the same student ID and flag last-name mismatches
+- [x] `Enrollment` entity, `EnrollmentStatus` enum
+- [x] Upload .xlsx (library: Apache POI `poi-ooxml`), preview rows with errors, confirm import
+- [x] Add, edit, remove a single student
+- [x] Link student accounts to enrollments with the same student ID and flag last-name mismatches
       (FR-006, FR-007), both when a class list is imported and when a student links their ID later
       (`AuthService.linkStudentNumber`). Moved here from step 1h
-- [ ] Downloadable blank template
+- [x] Downloadable blank template
 
 Done when: importing a 42-row Excel file shows a preview and saves only valid rows.
 
@@ -175,12 +175,12 @@ Done when: importing a 42-row Excel file shows a preview and saves only valid ro
 
 ## Phase 5 — Seat assignment and auto-arrange (Feature 5: FR-030 – FR-035)
 
-- [ ] `SeatAssignment` entity
-- [ ] Assign/move/swap students on the seat plan
-- [ ] `SeatArrangementService`: alphabetical by last name, 4 corners × 2 directions,
+- [x] `SeatAssignment` entity
+- [x] Assign/move/swap students on the seat plan
+- [x] `SeatOrder` + `SeatPlanService`: alphabetical by last name, 4 corners × 2 directions,
       skip TABLE, AISLE, NO_CHAIR; extra students go to "Unassigned"
-- [ ] Unit tests for all 8 corner/direction combinations
-- [ ] Warn before a layout change removes a seat that has a student, and move that student to
+- [x] Unit tests for all 8 corner/direction combinations
+- [x] Warn before a layout change removes a seat that has a student, and move that student to
       "Unassigned" if the professor confirms (FR-022). Moved here from Phase 3
 
 Done when: one click arranges a section A–Z from the corner you choose.
@@ -189,11 +189,11 @@ Done when: one click arranges a section A–Z from the corner you choose.
 
 ## Phase 6 — Seat-map attendance (Feature 6: FR-036 – FR-045)
 
-- [ ] `ClassMeeting` (with a "No Class" flag), `AttendanceRecord` entities, `AttendanceStatus` enum
-- [ ] Open today's meeting; everyone starts PRESENT
-- [ ] Seat map view (tap to cycle colors), list view (online/field), hybrid view
-- [ ] Save all changes in one request; edit past meetings; "No Class" option
-- [ ] Live counts of P / L / A / E
+- [x] `ClassMeeting` (with a "No Class" flag), `AttendanceRecord` entities, `AttendanceStatus` enum
+- [x] Open today's meeting; everyone starts PRESENT
+- [x] Seat map view (tap to cycle colors), list view (online/field), hybrid view
+- [x] Save all changes in one request; edit past meetings; "No Class" option
+- [x] Live counts of P / L / A / E
 
 Done when: you can check a 42-student class in under 2 minutes (NFR-016).
 
@@ -201,10 +201,10 @@ Done when: you can check a 42-student class in under 2 minutes (NFR-016).
 
 ## Phase 7 — Absence hours and drops (Feature 7: FR-046 – FR-051)
 
-- [ ] `AbsenceCalculator` with the rules from `application.properties`
-- [ ] Recompute after every save; DROPPED at 18 hours, back to ACTIVE below 18
-- [ ] At-risk list (12+ hours)
-- [ ] Unit tests using the example in SRS Appendix B (answer: 8 hours)
+- [x] `AbsenceCalculator` with the rules from `application.properties`
+- [x] Recompute after every save; DROPPED at 18 hours, back to ACTIVE below 18
+- [x] At-risk list (12+ hours)
+- [x] Unit tests using the example in SRS Appendix B (answer: 8 hours)
 
 ---
 
@@ -218,7 +218,8 @@ Done when: you can check a 42-student class in under 2 minutes (NFR-016).
 
 ## Phase 9 — Student attendance page (Feature 9: FR-059 – FR-063)
 
-- [ ] Student dashboard: enrollments, history, lates, absence hours, remaining hours, excuse status
+- [x] Student dashboard: enrollments, history, lates, absence hours, remaining hours
+- [ ] Student dashboard: excuse status (needs Phase 8)
 
 ---
 
