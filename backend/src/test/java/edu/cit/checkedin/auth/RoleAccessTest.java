@@ -47,6 +47,8 @@ class RoleAccessTest {
     private MockMvc mockMvc;
 
     @MockBean
+    private edu.cit.checkedin.student.StudentAttendanceService studentAttendanceService;
+    @MockBean
     private RoleService roleService;
     @MockBean
     private AuthService authService;

@@ -7,10 +7,6 @@ package "Controllers (REST API)" #FAFAFA {
   class RosterController {
     + exportAttendance(sectionId)
   }
-  class AttendanceController {
-    + openMeeting(sessionId, date)
-    + saveAttendance(meetingId, records)
-  }
   class ExcuseController {
     + submit(recordId, reason, file)
     + review(excuseId, decision)
@@ -21,18 +17,9 @@ package "Services" #FAFAFA {
   class ExportService {
     + buildWorkbook(sectionId) : byte[]
   }
-  class AttendanceService {
-    + openMeeting(sessionId, date) : ClassMeeting
-    + saveRecords(meetingId, records)
-  }
   class ExcuseService {
     + submit(recordId, reason, file) : ExcuseRequest
     + review(excuseId, approve, note)
-  }
-  class AbsenceCalculator {
-    + computeMinutes(enrollment) : long
-    + convertedLates(lateCount) : int
-    + updateDropStatus(enrollment)
   }
   class NotificationService {
     + checkThresholds(enrollment)
@@ -53,10 +40,8 @@ package "External Integration" #FAFAFA {
 }
 
 RosterController --> ExportService
-AttendanceController --> AttendanceService
 ExcuseController --> ExcuseService
 
-AttendanceService --> AbsenceCalculator
 AttendanceService --> NotificationService
 ExcuseService --> AbsenceCalculator
 ExcuseService --> NotificationService

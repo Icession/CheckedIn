@@ -4,7 +4,7 @@ skinparam nodesep 20
 left to right direction
 skinparam ranksep 60
 
-' Increment 3: the core flow (class list and seat plans so far; attendance and absence hours come next)
+' Increment 3: the core flow (class list, seat plans, attendance, absence hours and the student's page)
 
 package "Controllers (REST API)" #FAFAFA {
   class ClassListController {
@@ -15,6 +15,18 @@ package "Controllers (REST API)" #FAFAFA {
     + previewImport(sectionId, file)
     + saveImport(sectionId, request)
     + downloadTemplate()
+  }
+  class AbsenceController {
+    + atRisk(sectionId)
+  }
+  class StudentDashboardController {
+    + getEnrollments()
+  }
+  class AttendanceController {
+    + listMeetings(sectionId, sessionId)
+    + startMeeting(sectionId, sessionId, request)
+    + getMeeting(meetingId)
+    + saveAttendance(meetingId, request)
   }
   class SeatPlanController {
     + getPlan(sectionId, sessionId)
@@ -52,6 +64,24 @@ package "Services" #FAFAFA {
     + placeStudent(email, sectionId, sessionId, seatId, enrollmentId)
     + unassignSeat(email, sectionId, sessionId, seatId)
   }
+  class AbsenceHoursService {
+    + recompute(section)
+    + atRisk(email, sectionId) : List<AtRiskStudentResponse>
+    + resultOf(records) : Result
+    + remainingHours(absenceHours) : double
+  }
+  class AbsenceCalculator <<helper>> {
+    + {static} calculate(marks, latesPerAbsence) : Result
+  }
+  class StudentAttendanceService {
+    + myEnrollments(email) : List<StudentEnrollmentResponse>
+  }
+  class AttendanceService {
+    + listMeetings(email, sectionId, sessionId)
+    + startMeeting(email, sectionId, sessionId, date) : MeetingResponse
+    + getMeeting(email, meetingId) : MeetingResponse
+    + saveAttendance(email, meetingId, request) : MeetingResponse
+  }
   class SeatOrder <<helper>> {
     + order(seats, rowCount, columnCount, corner, direction) : List<Seat>
   }
@@ -81,6 +111,23 @@ package "Entities" #FAFAFA {
     - seat : Seat
     - enrollment : Enrollment
   }
+  class ClassMeeting {
+    - meetingDate : LocalDate
+    - noClass : boolean
+  }
+  class AttendanceRecord {
+    - status : AttendanceStatus
+    - updatedBy : User
+    - updatedAt : LocalDateTime
+    + changeStatus(status, professor, now)
+  }
+  enum AttendanceStatus {
+    PRESENT
+    LATE
+    ABSENT
+    EXCUSED
+    + next() : AttendanceStatus
+  }
   enum EnrollmentStatus {
     ACTIVE
     DROPPED
@@ -105,4 +152,16 @@ SeatPlanService ..> SeatOrder
 SeatPlanService ..> SeatAssignment
 LayoutService ..> SeatAssignment : FR-022
 SeatAssignment --> Enrollment
+AttendanceController --> AttendanceService
+AttendanceService --> SectionService
+AttendanceService --> SeatPlanService : seat map
+AttendanceService --> AbsenceHoursService : recompute after save
+AbsenceController --> AbsenceHoursService
+AbsenceHoursService --> AbsenceCalculator
+StudentDashboardController --> StudentAttendanceService
+StudentAttendanceService --> AbsenceHoursService
+AttendanceService ..> ClassMeeting
+ClassMeeting "1" *-- "many" AttendanceRecord
+AttendanceRecord --> Enrollment
+AttendanceRecord --> AttendanceStatus
 @enduml
