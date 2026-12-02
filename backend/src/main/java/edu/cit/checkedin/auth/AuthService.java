@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import edu.cit.checkedin.auth.dto.CurrentUserResponse;
 import edu.cit.checkedin.auth.dto.SaveNameRequest;
+import edu.cit.checkedin.enrollment.EnrollmentLinker;
 import edu.cit.checkedin.password.PasswordRules;
 
 /**
@@ -30,14 +31,16 @@ public class AuthService {
     private final LoginCodeService loginCodeService;
     private final RoleService roleService;
     private final PasswordEncoder passwordEncoder;
+    private final EnrollmentLinker enrollmentLinker;
     private final Clock clock;
 
-    public AuthService(UserRepository userRepository, LoginCodeService loginCodeService,
-                       RoleService roleService, PasswordEncoder passwordEncoder, Clock clock) {
+    public AuthService(UserRepository userRepository, LoginCodeService loginCodeService, RoleService roleService,
+                       PasswordEncoder passwordEncoder, EnrollmentLinker enrollmentLinker, Clock clock) {
         this.userRepository = userRepository;
         this.loginCodeService = loginCodeService;
         this.roleService = roleService;
         this.passwordEncoder = passwordEncoder;
+        this.enrollmentLinker = enrollmentLinker;
         this.clock = clock;
     }
 
@@ -141,7 +144,9 @@ public class AuthService {
         }
         user.linkStudentNumber(studentNumber);
         try {
-            return CurrentUserResponse.from(userRepository.saveAndFlush(user));
+            User saved = userRepository.saveAndFlush(user);
+            enrollmentLinker.linkEnrollmentsOf(saved); // FR-006: their class list entries
+            return CurrentUserResponse.from(saved);
         } catch (DataIntegrityViolationException exception) {
             // Someone linked the same ID at the very same moment; the database's unique rule caught it
             throw studentIdAlreadyTaken();

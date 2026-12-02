@@ -19,4 +19,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // FR-006: reject a student ID that is already linked to another account
     boolean existsByStudentNumber(String studentNumber);
+
+    // FR-006: the account a class list entry belongs to
+    Optional<User> findByStudentNumber(String studentNumber);
 }

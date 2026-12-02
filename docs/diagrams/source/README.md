@@ -27,8 +27,9 @@ The use case diagram is drawn by `uc_svg.py` (Python 3, no extra libraries). It 
 | `act_attendance.puml` | `activity-attendance.png` | 6. Activity: check attendance |
 | `act_excuse.puml` | `activity-excuse.png` | 7. Activity: excuses |
 | `class_domain.puml` | `class-domain.png` | 8. Class: domain model |
-| `class_service.puml` | `class-services.png` | 9. Class: sign-in and sections (built in Phases 1–2) |
+| `class_service.puml` | `class-services.png` | 9. Class: sign-in, sections and room layouts (built in Phases 1–3) |
 | `class_profile_password.puml` | `class-profile-password.png` | 10. Class: profile and password management (built in Increment 2) |
+| `class_core.puml` | `class-core.png` (to render) | Class: core flow, built in Increment 3 (class list, seat plans, attendance, absence hours and the student's page); new figure in the next SRS |
 | `class_service_planned.puml` | `class-services-planned.png` | 11. Class: planned (Phases 3–11) |
 | `seq_signin.puml` | `sequence-signin.png` | 12. Sequence: sign in and sign out |
 | `seq_attendance.puml` | `sequence-attendance.png` | 13. Sequence: attendance |

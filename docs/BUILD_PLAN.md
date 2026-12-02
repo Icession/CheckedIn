@@ -82,7 +82,7 @@ Ask Claude Code: *"Start Phase 2 from docs/BUILD_PLAN.md."*
 
 ---
 
-## Increment 2 — User profile and password management (SRS v1.4)
+## Increment 2 — User profile and password management (SRS v1.4) ✅
 
 Built on branches `feature/*` → `develop` → `main` (see "How we use Git branches" in the README).
 Password sign-in is ADDED as a third way to sign in; email code and GitHub keep working as before.
@@ -113,16 +113,47 @@ Requirement IDs: "Increment 2 / SRS v1.4" until the SRS v1.4 numbers are final.
         differ from the current one). Afterwards the old password no longer works, open reset links are used up,
         and the session stays. Accounts without a password see "Set a password" (link to "Forgot password?").
   - [x] Profile shows the student ID only for students (a professor's leftover student ID is hidden).
-- [ ] Release: one pull request `develop` → `main` ("Increment 2 release")
+- [x] Release: one pull request `develop` → `main` ("Increment 2 release", PR #6)
 
-## Phase 3 — Room and lab layout builder (Feature 3: FR-017 – FR-023)
+## Phase 3 — Room and lab layout builder (Feature 3: FR-017 – FR-023) ✅
 
-- [ ] `RoomLayout` and `Seat` entities, `CellType` enum (SEAT, WORKSTATION, TABLE, AISLE, NO_CHAIR)
-- [ ] Layout builder page: set rows/columns, paint cells with a tool palette
-- [ ] Auto-number workstations, no duplicates (FR-019)
-- [ ] Usable seat count, only SEAT and WORKSTATION (FR-020)
-- [ ] Reuse layouts by room name; only the creator edits (FR-021)
-- [ ] Link in-person and hybrid sessions to a layout (FR-015)
+- [x] `RoomLayout` and `Seat` entities, `CellType` enum (SEAT, WORKSTATION, TABLE, AISLE, NO_CHAIR)
+- [x] Layout builder page: set rows/columns, paint cells with a tool palette
+- [x] Auto-number workstations, no duplicates (FR-019)
+- [x] Auto-number: prefix (e.g. "PC-"), start number, reading or snake order, all seats or only the
+      selected cells; labels are plain numbers (PC-1, not PC-01); duplicates refused when typed and shown in red (FR-019)
+- [x] "Apply to" (workstations / seats / both, each with its own prefix), two numbers per type: "Start at"
+      (set only by the professor; Auto-number of all cells starts there, so it gives the same result every time)
+      and "Next" (the counter for dragging and for numbering a selected block; afterwards last number + 1)
+- [x] Numbering by dragging the Number tool as a renumbering brush: each cell once per drag; untouched seats of
+      the same type give up their label and are marked; the other type's labels block (FR-019)
+- [x] Changing the room size (live: 400 ms after typing stops, at once with the ▲▼ arrows) continues the pattern
+      of cells and renumbers every seat from Start at, as one undo step; no old labels come back as duplicates
+- [x] Numbering order: "Start from" a corner (front/back row, left/right side of the screen) and "Direction"
+      (same direction or snake)
+- [x] The room is shown from the teacher's desk: turned around, the front row at the bottom next to the board
+      bar. Only the drawing turns; stored rows and columns stay the same (row 0 = front)
+- [x] Unsaved work kept in this browser (localStorage) and offered after a refresh (Restore / Discard);
+      a warning before closing, reloading or following a link while there are unsaved changes
+- [x] Fix (Increment 3): an old unsaved copy offered with Restore / Discard stopped every new copy, so F5 brought
+      back the old work. Now the first change ends the offer and the new work is kept (`backupStep`, tested)
+- [x] Select tool that selects or unselects by dragging (Esc clears), keyboard shortcuts Q W E R T A S and Z to undo
+- [x] Builder layout: one toolbar, the grid with a side panel (legend and counts, or numbering),
+      a bottom bar with Save, Undo and the one message spot that stays visible; the side panel moves below the grid on phones
+
+> FR-019 now covers numbering with a prefix (e.g. PC-1 … PC-56), separate numbering for seats and
+> workstations, numbering by dragging, and renumbering when the room size changes. Update the FR-019
+> wording in the SRS after Phase 3.
+- [x] Usable seat count, only SEAT and WORKSTATION (FR-020)
+- [x] Reuse layouts by room name; only the creator edits (FR-021)
+- [x] Link in-person and hybrid sessions to a layout (FR-015); older sessions get a "Choose layout" action
+- [x] Database rules (Increment 3): in-person and hybrid sessions must have a layout
+      (`class_sessions_in_person_or_hybrid_needs_layout`); the old auto-made `class_sessions_day_of_week_check`
+      (it allowed SUNDAY) is dropped, `class_sessions_day_monday_to_saturday` stays
+- [x] "Front of room" marker below the grid, seen from the teacher's desk (FR-023)
+
+> FR-022 (warn before a layout change removes a seat with a student) moved to Phase 5, because
+> there are no seat assignments yet. Seats keep their `seat_id` when a layout is edited, so Phase 5 can add it.
 
 Done when: you can draw NGE207 as a lab and GLE201 as a lecture room with tables.
 
@@ -130,13 +161,13 @@ Done when: you can draw NGE207 as a lab and GLE201 as a lecture room with tables
 
 ## Phase 4 — Class list import (Feature 4: FR-024 – FR-029)
 
-- [ ] `Enrollment` entity, `EnrollmentStatus` enum
-- [ ] Upload .xlsx (library: Apache POI `poi-ooxml`), preview rows with errors, confirm import
-- [ ] Add, edit, remove a single student
-- [ ] Link student accounts to enrollments with the same student ID and flag last-name mismatches
+- [x] `Enrollment` entity, `EnrollmentStatus` enum
+- [x] Upload .xlsx (library: Apache POI `poi-ooxml`), preview rows with errors, confirm import
+- [x] Add, edit, remove a single student
+- [x] Link student accounts to enrollments with the same student ID and flag last-name mismatches
       (FR-006, FR-007), both when a class list is imported and when a student links their ID later
       (`AuthService.linkStudentNumber`). Moved here from step 1h
-- [ ] Downloadable blank template
+- [x] Downloadable blank template
 
 Done when: importing a 42-row Excel file shows a preview and saves only valid rows.
 
@@ -144,11 +175,13 @@ Done when: importing a 42-row Excel file shows a preview and saves only valid ro
 
 ## Phase 5 — Seat assignment and auto-arrange (Feature 5: FR-030 – FR-035)
 
-- [ ] `SeatAssignment` entity
-- [ ] Assign/move/swap students on the seat plan
-- [ ] `SeatArrangementService`: alphabetical by last name, 4 corners × 2 directions,
+- [x] `SeatAssignment` entity
+- [x] Assign/move/swap students on the seat plan
+- [x] `SeatOrder` + `SeatPlanService`: alphabetical by last name, 4 corners × 2 directions,
       skip TABLE, AISLE, NO_CHAIR; extra students go to "Unassigned"
-- [ ] Unit tests for all 8 corner/direction combinations
+- [x] Unit tests for all 8 corner/direction combinations
+- [x] Warn before a layout change removes a seat that has a student, and move that student to
+      "Unassigned" if the professor confirms (FR-022). Moved here from Phase 3
 
 Done when: one click arranges a section A–Z from the corner you choose.
 
@@ -156,11 +189,11 @@ Done when: one click arranges a section A–Z from the corner you choose.
 
 ## Phase 6 — Seat-map attendance (Feature 6: FR-036 – FR-045)
 
-- [ ] `ClassMeeting`, `AttendanceRecord` entities, `AttendanceStatus`, `MeetingStatus` enums
-- [ ] Open today's meeting; everyone starts PRESENT
-- [ ] Seat map view (tap to cycle colors), list view (online/field), hybrid view
-- [ ] Save all changes in one request; edit past meetings; "No Class" option
-- [ ] Live counts of P / L / A / E
+- [x] `ClassMeeting` (with a "No Class" flag), `AttendanceRecord` entities, `AttendanceStatus` enum
+- [x] Open today's meeting; everyone starts PRESENT
+- [x] Seat map view (tap to cycle colors), list view (online/field), hybrid view
+- [x] Save all changes in one request; edit past meetings; "No Class" option
+- [x] Live counts of P / L / A / E
 
 Done when: you can check a 42-student class in under 2 minutes (NFR-016).
 
@@ -168,10 +201,10 @@ Done when: you can check a 42-student class in under 2 minutes (NFR-016).
 
 ## Phase 7 — Absence hours and drops (Feature 7: FR-046 – FR-051)
 
-- [ ] `AbsenceCalculator` with the rules from `application.properties`
-- [ ] Recompute after every save; DROPPED at 18 hours, back to ACTIVE below 18
-- [ ] At-risk list (12+ hours)
-- [ ] Unit tests using the example in SRS Appendix B (answer: 8 hours)
+- [x] `AbsenceCalculator` with the rules from `application.properties`
+- [x] Recompute after every save; DROPPED at 18 hours, back to ACTIVE below 18
+- [x] At-risk list (12+ hours)
+- [x] Unit tests using the example in SRS Appendix B (answer: 8 hours)
 
 ---
 
@@ -185,7 +218,8 @@ Done when: you can check a 42-student class in under 2 minutes (NFR-016).
 
 ## Phase 9 — Student attendance page (Feature 9: FR-059 – FR-063)
 
-- [ ] Student dashboard: enrollments, history, lates, absence hours, remaining hours, excuse status
+- [x] Student dashboard: enrollments, history, lates, absence hours, remaining hours
+- [ ] Student dashboard: excuse status (needs Phase 8)
 
 ---
 
