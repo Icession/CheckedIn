@@ -131,9 +131,8 @@ entity "class_meetings" as meetings {
   --
   * session_id : BIGINT <<FK>>
   * meeting_date : DATE
-  * status : ENUM(OPEN, FINALIZED, NO_CLASS)
+  * no_class : BOOLEAN
   * created_at : TIMESTAMP
-  finalized_at : TIMESTAMP
 }
 
 entity "attendance_records" as records {
@@ -142,8 +141,8 @@ entity "attendance_records" as records {
   * meeting_id : BIGINT <<FK>>
   * enrollment_id : BIGINT <<FK>>
   * status : ENUM(PRESENT, LATE, ABSENT, EXCUSED)
-  * updated_by : BIGINT <<FK>>
-  * updated_at : TIMESTAMP
+  updated_by : BIGINT <<FK>>
+  updated_at : TIMESTAMP
 }
 
 entity "excuse_requests" as excuses {

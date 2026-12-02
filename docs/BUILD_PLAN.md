@@ -189,7 +189,7 @@ Done when: one click arranges a section A–Z from the corner you choose.
 
 ## Phase 6 — Seat-map attendance (Feature 6: FR-036 – FR-045)
 
-- [ ] `ClassMeeting`, `AttendanceRecord` entities, `AttendanceStatus`, `MeetingStatus` enums
+- [ ] `ClassMeeting` (with a "No Class" flag), `AttendanceRecord` entities, `AttendanceStatus` enum
 - [ ] Open today's meeting; everyone starts PRESENT
 - [ ] Seat map view (tap to cycle colors), list view (online/field), hybrid view
 - [ ] Save all changes in one request; edit past meetings; "No Class" option
