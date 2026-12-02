@@ -47,6 +47,9 @@ export default function SessionList({ sectionId, sessions, layouts, canChange, o
             )}
           </span>
           {session.layoutMissing && <span className="error-text">This session has no room layout yet.</span>}
+          {session.layoutId && (
+            <Link to={`/professor/sections/${sectionId}/sessions/${session.sessionId}/seats`}>Seat plan</Link>
+          )}
 
           {canChange && sessionIdChoosingLayout === session.sessionId && (
             <SessionLayoutForm

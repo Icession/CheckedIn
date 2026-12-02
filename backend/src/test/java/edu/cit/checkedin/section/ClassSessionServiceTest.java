@@ -43,6 +43,8 @@ class ClassSessionServiceTest {
     private static final String PROFESSOR_EMAIL = "maria.santos@cit.edu";
 
     @Mock
+    private edu.cit.checkedin.seating.SeatAssignmentRepository seatAssignmentRepository;
+    @Mock
     private CourseSectionRepository sectionRepository;
     @Mock
     private ClassSessionRepository sessionRepository;
@@ -59,7 +61,8 @@ class ClassSessionServiceTest {
     void setUp() {
         SessionScheduleChecker checker = new SessionScheduleChecker();
         SectionService sectionService = new SectionService(sectionRepository, authService, checker);
-        service = new ClassSessionService(sectionService, sectionRepository, sessionRepository, checker, layoutService);
+        service = new ClassSessionService(sectionService, sectionRepository, sessionRepository, checker, layoutService,
+                seatAssignmentRepository);
 
         professor = professor(1L, PROFESSOR_EMAIL);
         section = section(10L, professor, "IT342", "G01", Semester.FIRST, "2026-2027");

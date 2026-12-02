@@ -17,6 +17,7 @@ export function createLayout(layout) {
 }
 
 /** Saves the edited room details and grid; only the layout's creator may do this (FR-017 – FR-021). */
-export function saveLayout(layoutId, layout) {
-  return apiPut(`/api/professor/layouts/${layoutId}`, layout)
+// FR-022: a save that removes seats with students is refused (428) until unassignSeatedStudents is true
+export function saveLayout(layoutId, layout, unassignSeatedStudents = false) {
+  return apiPut(`/api/professor/layouts/${layoutId}${unassignSeatedStudents ? '?unassignSeatedStudents=true' : ''}`, layout)
 }

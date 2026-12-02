@@ -37,6 +37,8 @@ import edu.cit.checkedin.layout.dto.CellRequest;
 import edu.cit.checkedin.layout.dto.CreateLayoutRequest;
 import edu.cit.checkedin.layout.dto.LayoutResponse;
 import edu.cit.checkedin.layout.dto.LayoutSummaryResponse;
+import edu.cit.checkedin.enrollment.Enrollment;
+import edu.cit.checkedin.seating.SeatAssignment;
 
 /** Tests the layout rules (FR-017 – FR-021) with a fake database. */
 @ExtendWith(MockitoExtension.class)
@@ -44,6 +46,8 @@ class LayoutServiceTest {
 
     private static final String MARIA_EMAIL = "maria@cit.edu";
 
+    @Mock
+    private edu.cit.checkedin.seating.SeatAssignmentRepository seatAssignmentRepository;
     @Mock
     private RoomLayoutRepository layoutRepository;
     @Mock
@@ -55,7 +59,7 @@ class LayoutServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new LayoutService(layoutRepository, authService, new LayoutGridChecker());
+        service = new LayoutService(layoutRepository, authService, new LayoutGridChecker(), seatAssignmentRepository);
         maria = professor(1L, "Maria", "Santos");
         jose = professor(2L, "Jose", "Rizal");
         lenient().when(authService.requireAccount(MARIA_EMAIL)).thenReturn(maria);
@@ -140,6 +144,24 @@ class LayoutServiceTest {
         assertRejected(() -> service.saveLayout(MARIA_EMAIL, 9L, saveRequest(josesRoom, unchangedGrid(josesRoom))),
                 HttpStatus.FORBIDDEN, "Only Jose Rizal, who made this layout, can change it.");
         verify(layoutRepository, never()).flush();
+    }
+
+    @Test
+    void removingASeatAStudentSitsOnNeedsConfirmationThenTheStudentGoesToUnassigned() {
+        RoomLayout lab = mariasLab(2, 2);
+        Seat seat01 = lab.findSeat(0, 1).orElseThrow();
+        SeatAssignment juan = new SeatAssignment(null, seat01, new Enrollment(null, "22-1234-567", "Dela Cruz", "Juan"));
+        when(seatAssignmentRepository.findBySeatIn(List.of(seat01))).thenReturn(List.of(juan));
+        List<List<CellRequest>> grid = unchangedGrid(lab);
+        grid.get(0).set(1, new CellRequest(CellType.AISLE, null)); // FR-022: Juan's seat becomes an aisle
+
+        assertRejected(() -> service.saveLayout(MARIA_EMAIL, 10L, saveRequest(lab, grid), false),
+                HttpStatus.PRECONDITION_REQUIRED, "(Dela Cruz). Those students will move to Unassigned");
+        verify(seatAssignmentRepository, never()).deleteAll(org.mockito.ArgumentMatchers.any());
+
+        service.saveLayout(MARIA_EMAIL, 10L, saveRequest(lab, grid), true);
+
+        verify(seatAssignmentRepository).deleteAll(List.of(juan));
     }
 
     @Test

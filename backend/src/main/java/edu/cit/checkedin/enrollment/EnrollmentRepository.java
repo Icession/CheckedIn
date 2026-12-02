@@ -16,6 +16,9 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     boolean existsBySectionAndStudentNumber(CourseSection section, String studentNumber);
 
+    /** E.g. the ACTIVE students, who get seats (FR-031) and new class meetings (FR-036). */
+    List<Enrollment> findBySectionAndStatus(CourseSection section, EnrollmentStatus status);
+
     /** Every class list entry with this student ID, in any section (to link a student's account, FR-006). */
     List<Enrollment> findByStudentNumber(String studentNumber);
 }

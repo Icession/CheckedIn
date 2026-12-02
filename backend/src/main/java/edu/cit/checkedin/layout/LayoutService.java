@@ -15,6 +15,8 @@ import edu.cit.checkedin.layout.dto.CreateLayoutRequest;
 import edu.cit.checkedin.layout.dto.LayoutResponse;
 import edu.cit.checkedin.layout.dto.LayoutSummaryResponse;
 import edu.cit.checkedin.layout.dto.SaveLayoutRequest;
+import edu.cit.checkedin.seating.SeatAssignment;
+import edu.cit.checkedin.seating.SeatAssignmentRepository;
 
 /**
  * Creating, searching, viewing and editing room layouts.
@@ -29,11 +31,14 @@ public class LayoutService {
     private final RoomLayoutRepository layoutRepository;
     private final AuthService authService;
     private final LayoutGridChecker gridChecker;
+    private final SeatAssignmentRepository seatAssignmentRepository;
 
-    public LayoutService(RoomLayoutRepository layoutRepository, AuthService authService, LayoutGridChecker gridChecker) {
+    public LayoutService(RoomLayoutRepository layoutRepository, AuthService authService, LayoutGridChecker gridChecker,
+                         SeatAssignmentRepository seatAssignmentRepository) {
         this.layoutRepository = layoutRepository;
         this.authService = authService;
         this.gridChecker = gridChecker;
+        this.seatAssignmentRepository = seatAssignmentRepository;
     }
 
     /** FR-021: every professor's layouts whose room name contains the text (all of them when it is empty). */
@@ -64,14 +69,24 @@ public class LayoutService {
     }
 
     /** FR-017 – FR-019: saves the edited room details and grid. FR-021: only the creator may do this. */
-    @Transactional
     public LayoutResponse saveLayout(String professorEmail, Long layoutId, SaveLayoutRequest request) {
+        return saveLayout(professorEmail, layoutId, request, false);
+    }
+
+    /**
+     * Saves the layout. FR-022: if the change removes seats that students sit on (in any session's seat plan), it is
+     * refused with 428 and a warning unless unassignSeatedStudents is true; then those students go to Unassigned.
+     */
+    @Transactional
+    public LayoutResponse saveLayout(String professorEmail, Long layoutId, SaveLayoutRequest request,
+                                     boolean unassignSeatedStudents) {
         User professor = authService.requireAccount(professorEmail);
         RoomLayout layout = findLayoutWithSeats(layoutId);
         requireCreator(layout, professor);
         gridChecker.checkGridSize(request);
         gridChecker.checkNoDuplicateNumbers(request.cells());
         checkRoomNameFree(request.roomName(), layout);
+        unassignStudentsFromLeavingSeats(layout, request, unassignSeatedStudents);
 
         // Two seats may swap numbers (12 <-> 13). Empty every number that changes and save that first,
         // otherwise the database's "one number per layout" rule would see 12 twice for a moment
@@ -86,6 +101,29 @@ public class LayoutService {
         layout.markUpdated();
         saveCatchingDuplicateName(layout);
         return LayoutResponse.from(layout, professor);
+    }
+
+    // FR-022: seats this change removes (outside the new size) or turns into a table, aisle or no-chair cell
+    private void unassignStudentsFromLeavingSeats(RoomLayout layout, SaveLayoutRequest request, boolean confirmed) {
+        List<Seat> leaving = layout.getSeats().stream().filter(Seat::isUsable)
+                .filter(seat -> !staysUsable(seat, request)).toList();
+        List<SeatAssignment> seated = leaving.isEmpty() ? List.of() : seatAssignmentRepository.findBySeatIn(leaving);
+        if (seated.isEmpty()) {
+            return;
+        }
+        if (!confirmed) {
+            String names = seated.stream().map(a -> a.getEnrollment().getLastName()).distinct().sorted()
+                    .collect(java.util.stream.Collectors.joining(", "));
+            throw new ResponseStatusException(HttpStatus.PRECONDITION_REQUIRED, seated.size() + " student seat(s) are on "
+                    + "seats this change removes (" + names + "). Those students will move to Unassigned in their seat plans.");
+        }
+        seatAssignmentRepository.deleteAll(seated);
+        seatAssignmentRepository.flush();
+    }
+
+    private static boolean staysUsable(Seat seat, SaveLayoutRequest request) {
+        boolean inside = seat.getRowIndex() < request.rowCount() && seat.getColumnIndex() < request.columnCount();
+        return inside && request.cells().get(seat.getRowIndex()).get(seat.getColumnIndex()).cellType().isUsable();
     }
 
     /** FR-015: the layout a session will use; any professor's layout may be used (FR-021). */
