@@ -49,6 +49,12 @@ export default function SeatPlanPage() {
     change(() => placeStudent(sectionId, sessionId, cell.seatId, picked.enrollmentId))
   }
 
+  function handleUnassign() {
+    const student = plan.cells.flat().find((cell) => cell.seatId === picked.seatId)?.student
+    if (student && !window.confirm(`Take ${student.lastName}, ${student.firstName} off seat and move them to Unassigned?`)) return
+    change(() => unassignSeat(sectionId, sessionId, picked.seatId))
+  }
+
   if (!plan) {
     return (
       <main className="page">
@@ -85,7 +91,7 @@ export default function SeatPlanPage() {
         <SeatPlanGrid cells={plan.cells} pickedSeatId={picked?.seatId} onSeatClick={handleSeatClick} disabled={isSaving} />
         {picked?.seatId && (
           <button type="button" className="button-link" disabled={isSaving}
-            onClick={() => change(() => unassignSeat(sectionId, sessionId, picked.seatId))}>
+            onClick={handleUnassign}>
             Take this student off the seat (move to Unassigned)
           </button>
         )}
