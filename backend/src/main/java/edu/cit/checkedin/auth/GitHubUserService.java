@@ -7,12 +7,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
+import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import edu.cit.checkedin.integration.ExternalHttpSettings;
 import edu.cit.checkedin.integration.IdentityProvider;
 import edu.cit.checkedin.integration.IdentityProviderException;
 
@@ -36,10 +39,20 @@ public class GitHubUserService implements OAuth2UserService<OAuth2UserRequest, O
     private final IdentityProvider identityProvider;
     private final EmailAddressChecker emailAddressChecker;
 
-    /** Used by Spring: reads the GitHub profile with Spring Security's standard loader. */
+    /** Used by Spring: reads the GitHub profile with Spring Security's standard loader, with time limits. */
     @Autowired
-    public GitHubUserService(IdentityProvider identityProvider, EmailAddressChecker emailAddressChecker) {
-        this(new DefaultOAuth2UserService(), identityProvider, emailAddressChecker);
+    public GitHubUserService(IdentityProvider identityProvider, EmailAddressChecker emailAddressChecker,
+                             ExternalHttpSettings httpSettings) {
+        this(profileLoaderWithTimeouts(httpSettings), identityProvider, emailAddressChecker);
+    }
+
+    // A slow GitHub fails the sign-in (back to the sign-in page with a message) instead of hanging
+    private static DefaultOAuth2UserService profileLoaderWithTimeouts(ExternalHttpSettings httpSettings) {
+        RestTemplate restTemplate = new RestTemplate(httpSettings.requestFactory());
+        restTemplate.setErrorHandler(new OAuth2ErrorResponseErrorHandler());
+        DefaultOAuth2UserService profileLoader = new DefaultOAuth2UserService();
+        profileLoader.setRestOperations(restTemplate);
+        return profileLoader;
     }
 
     /** Used by the tests, which pass a fake profile loader instead of calling GitHub. */

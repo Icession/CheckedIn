@@ -15,6 +15,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import edu.cit.checkedin.integration.EmailSendingException;
+
 /**
  * The one place where errors from any controller are turned into a JSON response
  * { "message": "..." } with the correct HTTP status code.
@@ -79,6 +81,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleFileTooLarge(MaxUploadSizeExceededException exception) {
         return buildResponse(HttpStatus.BAD_REQUEST, "The file is larger than 5 MB. Please upload a smaller class list.");
+    }
+
+    /** NFR-023: an email that could not be sent (Brevo down) is a 503 with a friendly message, never a 500. */
+    @ExceptionHandler(EmailSendingException.class)
+    public ResponseEntity<ErrorResponse> handleEmailNotSent(EmailSendingException exception) {
+        return buildResponse(HttpStatus.SERVICE_UNAVAILABLE, EmailSendingException.USER_MESSAGE);
     }
 
     // Anything we did not expect. We log the details for us, but never send them to the browser.
