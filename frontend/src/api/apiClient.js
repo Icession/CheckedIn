@@ -4,6 +4,8 @@
 
 // Empty in development (the Vite proxy forwards /api to the backend).
 // Set VITE_API_BASE_URL in .env when the backend runs somewhere else.
+import { SESSION_EXPIRED_PAGE, sendsToSignIn } from '../utils/sessionExpiry.js'
+
 export const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 
 /** Sends a GET request and returns the JSON body. */
@@ -56,6 +58,10 @@ async function sendRequest(path, options) {
   }
 
   if (!response.ok) {
+    // The session ended (8 hours, or signed out in another tab): back to the sign-in page with a message
+    if (response.status === 401 && sendsToSignIn(path, window.location.pathname)) {
+      window.location.assign(SESSION_EXPIRED_PAGE)
+    }
     // The backend explains every error as { "message": "..." } (see GlobalExceptionHandler)
     const errorBody = await response.json().catch(() => null)
     const error = new Error(errorBody?.message ?? `Something went wrong (error ${response.status}). Please try again.`)

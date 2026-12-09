@@ -18,6 +18,8 @@ const SIGN_IN_ERROR_MESSAGES = {
     'Please use your CIT-U email address. Add your @cit.edu email to your GitHub account and ' +
     'verify it, or sign in with an email code below.',
   'github-failed': 'GitHub sign-in did not finish. Please try again, or sign in with an email code below.',
+  // Any request answered 401 while a signed-in page was open (utils/sessionExpiry.js)
+  'session-expired': 'Your session expired. Please sign in again.',
 }
 
 export default function SignInPage() {
