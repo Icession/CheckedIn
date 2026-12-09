@@ -105,8 +105,7 @@ public class LoginCodeService {
         } catch (EmailSendingException exception) {
             // The email never left, so this code must not count toward the request limit
             loginCodeRepository.delete(loginCode);
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "We couldn't send the code right now. Please try again in a few minutes.");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, EmailSendingException.USER_MESSAGE);
         }
     }
 

@@ -107,7 +107,7 @@ class LoginCodeServiceTest {
         when(loginCodeRepository.save(any(LoginCode.class))).thenAnswer(call -> call.getArgument(0));
         when(emailService.send(anyString(), any(), anyMap())).thenThrow(new EmailSendingException("Brevo is down"));
 
-        assertRejected(() -> service.sendCode(EMAIL), HttpStatus.SERVICE_UNAVAILABLE, "couldn't send the code");
+        assertRejected(() -> service.sendCode(EMAIL), HttpStatus.SERVICE_UNAVAILABLE, "couldn't send the email");
         // Deleted, so this failed attempt does not count toward the 3-codes limit
         verify(loginCodeRepository).delete(any(LoginCode.class));
     }
