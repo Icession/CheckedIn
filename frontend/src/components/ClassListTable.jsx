@@ -7,6 +7,7 @@ import StudentForm from './StudentForm.jsx'
 export default function ClassListTable({ sectionId, students, canChange, onChanged }) {
   const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
+  const [removingId, setRemovingId] = useState(null)
 
   async function handleSave(enrollmentId, student) {
     await updateStudent(sectionId, enrollmentId, student) // a refusal is shown by StudentForm
@@ -15,14 +16,17 @@ export default function ClassListTable({ sectionId, students, canChange, onChang
   }
 
   async function handleRemove(student) {
-    if (!window.confirm(`Remove ${student.lastName}, ${student.firstName} (${student.studentNumber}) from this class list?`)) return
+    if (!window.confirm(`Remove ${student.lastName}, ${student.firstName} (${student.studentNumber}) from this class list? `
+      + 'Their seats and attendance records in this section are deleted too.')) return
     setError('')
+    setRemovingId(student.enrollmentId)
     try {
       await removeStudent(sectionId, student.enrollmentId)
       onChanged()
     } catch (removeError) {
       setError(removeError.message)
     }
+    setRemovingId(null)
   }
 
   if (students.length === 0) {
@@ -56,7 +60,8 @@ export default function ClassListTable({ sectionId, students, canChange, onChang
               {canChange && (
                 <td className="row-actions">
                   <button type="button" className="button-link" onClick={() => setEditingId(student.enrollmentId)}>Edit</button>
-                  <button type="button" className="button-link button-link--danger" onClick={() => handleRemove(student)}>Remove</button>
+                  <button type="button" className="button-link button-link--danger" onClick={() => handleRemove(student)}
+                    disabled={removingId !== null}>{removingId === student.enrollmentId ? 'Removing…' : 'Remove'}</button>
                 </td>
               )}
             </tr>

@@ -1,6 +1,5 @@
 package edu.cit.checkedin.integration;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,10 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Reads the verified email addresses of a GitHub account (GET https://api.github.com/user/emails).
@@ -26,15 +25,13 @@ public class GitHubIdentityProvider implements IdentityProvider {
     private static final String GITHUB_API_URL = "https://api.github.com";
     // The GitHub REST API version this code was written against
     private static final String GITHUB_API_VERSION = "2026-03-10";
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
-    private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
 
     private final RestClient restClient;
 
-    /** Used by Spring: adds the time limits. */
+    /** Used by Spring: adds the time limits (checkedin.http.*). */
     @Autowired
-    public GitHubIdentityProvider(RestClient.Builder restClientBuilder) {
-        this(createRestClient(restClientBuilder.requestFactory(requestFactoryWithTimeouts())));
+    public GitHubIdentityProvider(RestClient.Builder restClientBuilder, ExternalHttpSettings httpSettings) {
+        this(createRestClient(restClientBuilder.requestFactory(httpSettings.requestFactory())));
     }
 
     /** Used by the tests, which pass a RestClient connected to a fake GitHub server. */
@@ -60,9 +57,12 @@ public class GitHubIdentityProvider implements IdentityProvider {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                     .retrieve()
                     .body(GitHubEmail[].class);
+        } catch (RestClientResponseException exception) {
+            // The token is only in the request header, so it never appears in these log lines
+            log.error("GitHub refused the email list request ({})", exception.getStatusCode());
+            throw new IdentityProviderException("GitHub refused the email list request.", exception);
         } catch (RestClientException exception) {
-            // The token is only in the request header, so it never appears in this log line
-            log.error("Could not read the email list from GitHub", exception);
+            log.error("Could not reach GitHub for the email list: {}", exception.getMessage());
             throw new IdentityProviderException("Could not read the email list from GitHub.", exception);
         }
         return keepVerifiedPrimaryFirst(emails);
@@ -85,13 +85,6 @@ public class GitHubIdentityProvider implements IdentityProvider {
             }
         }
         return verifiedEmails;
-    }
-
-    private static SimpleClientHttpRequestFactory requestFactoryWithTimeouts() {
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
-        requestFactory.setReadTimeout(READ_TIMEOUT);
-        return requestFactory;
     }
 
     /** One item of GitHub's answer. GitHub also sends "visibility", which we don't need. */

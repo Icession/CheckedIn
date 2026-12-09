@@ -3,12 +3,15 @@ package edu.cit.checkedin.layout;
 import java.util.List;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import edu.cit.checkedin.auth.AuthService;
+import edu.cit.checkedin.common.PageResponse;
 import edu.cit.checkedin.auth.User;
 import edu.cit.checkedin.layout.dto.CellRequest;
 import edu.cit.checkedin.layout.dto.CreateLayoutRequest;
@@ -41,14 +44,14 @@ public class LayoutService {
         this.seatAssignmentRepository = seatAssignmentRepository;
     }
 
-    /** FR-021: every professor's layouts whose room name contains the text (all of them when it is empty). */
+    /** FR-021: one page of every professor's layouts whose room name contains the text (all when it is empty), A–Z. */
     @Transactional(readOnly = true)
-    public List<LayoutSummaryResponse> searchLayouts(String professorEmail, String searchText) {
+    public PageResponse<LayoutSummaryResponse> searchLayouts(String professorEmail, String searchText, int page, int size) {
         User viewer = authService.requireAccount(professorEmail);
         String text = (searchText == null) ? "" : searchText.trim();
-        return layoutRepository.findByRoomNameContainingIgnoreCaseOrderByRoomNameAsc(text).stream()
-                .map(layout -> LayoutSummaryResponse.from(layout, viewer))
-                .toList();
+        Pageable pageable = PageResponse.request(page, size, Sort.by("roomName"));
+        return PageResponse.from(layoutRepository.findByRoomNameContainingIgnoreCase(text, pageable),
+                layout -> LayoutSummaryResponse.from(layout, viewer));
     }
 
     @Transactional(readOnly = true)

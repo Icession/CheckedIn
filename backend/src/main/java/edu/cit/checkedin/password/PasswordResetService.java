@@ -11,8 +11,6 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,7 +36,6 @@ import edu.cit.checkedin.password.dto.ResetPasswordRequest;
 @Service
 public class PasswordResetService {
 
-    private static final Logger log = LoggerFactory.getLogger(PasswordResetService.class);
     private static final SecureRandom RANDOM = new SecureRandom();
 
     static final String UNKNOWN_LINK = "This reset link is not valid. Please copy the whole link from the email, or ask for a new one.";
@@ -71,7 +68,10 @@ public class PasswordResetService {
         this.frontendUrl = frontendUrl;
     }
 
-    /** Emails a reset link if the email has an account and is under the limit; otherwise does nothing, silently. */
+    /**
+     * Emails a reset link if the email has an account and is under the limit; otherwise does nothing, silently.
+     * If Brevo is down: 503 "We couldn't send the email right now..." and the link is not kept.
+     */
     @Transactional
     public void requestReset(String email) {
         String normalizedEmail = emailAddressChecker.normalize(email);
@@ -84,8 +84,9 @@ public class PasswordResetService {
             return;
         }
         String token = newToken();
-        tokenRepository.save(new PasswordResetToken(user.get(), hashOf(token), now, now.plusMinutes(settings.expiryMinutes())));
-        sendLink(normalizedEmail, token);
+        PasswordResetToken resetToken = new PasswordResetToken(user.get(), hashOf(token), now, now.plusMinutes(settings.expiryMinutes()));
+        tokenRepository.save(resetToken);
+        sendLink(normalizedEmail, token, resetToken);
     }
 
     /** Saves the new password from a reset link, then uses up every open link of that user. */
@@ -135,14 +136,16 @@ public class PasswordResetService {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    // A failed email is only logged (never the link): telling the browser would show that the account exists
-    private void sendLink(String email, String token) {
+    // A failed email is a 503 and the unsent link is removed, so it doesn't count toward the limit. (Only while Brevo
+    // is down does this show that the account exists; the professor asked for a clear message over silence.)
+    private void sendLink(String email, String token, PasswordResetToken resetToken) {
         String link = frontendUrl + "/reset-password?token=" + token;
         try {
             emailService.send(email, EmailTemplate.PASSWORD_RESET,
                     Map.of("link", link, "minutes", String.valueOf(settings.expiryMinutes())));
         } catch (EmailSendingException exception) {
-            log.warn("Could not email a password reset link: {}", exception.getMessage());
+            tokenRepository.delete(resetToken);
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, EmailSendingException.USER_MESSAGE);
         }
     }
 

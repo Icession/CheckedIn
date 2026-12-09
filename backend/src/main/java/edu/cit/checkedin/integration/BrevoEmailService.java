@@ -1,6 +1,5 @@
 package edu.cit.checkedin.integration;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -9,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -26,22 +24,19 @@ public class BrevoEmailService implements EmailService {
     private static final Logger log = LoggerFactory.getLogger(BrevoEmailService.class);
 
     private static final String BREVO_API_URL = "https://api.brevo.com/v3";
-    // Without time limits, a slow Brevo would make a sign-in request wait forever
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
-    private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
 
     private final RestClient restClient;
     private final String apiKey;
     private final String senderEmail;
     private final String senderName;
 
-    /** Used by Spring: reads the Brevo settings and adds the time limits. */
+    /** Used by Spring: reads the Brevo settings and adds the time limits (checkedin.http.*). */
     @Autowired
-    public BrevoEmailService(RestClient.Builder restClientBuilder,
+    public BrevoEmailService(RestClient.Builder restClientBuilder, ExternalHttpSettings httpSettings,
                              @Value("${brevo.api-key}") String apiKey,
                              @Value("${brevo.sender-email}") String senderEmail,
                              @Value("${brevo.sender-name}") String senderName) {
-        this(createRestClient(restClientBuilder.requestFactory(requestFactoryWithTimeouts()), apiKey),
+        this(createRestClient(restClientBuilder.requestFactory(httpSettings.requestFactory()), apiKey),
                 apiKey, senderEmail, senderName);
     }
 
@@ -94,16 +89,9 @@ public class BrevoEmailService implements EmailService {
             throw new EmailSendingException("Brevo rejected the email (" + exception.getStatusCode() + ").", exception);
         } catch (RestClientException exception) {
             // Brevo could not be reached, e.g. no internet connection or it took too long to answer
-            log.error("Could not reach Brevo to send the {} email", template, exception);
+            log.error("Could not reach Brevo to send the {} email: {}", template, exception.getMessage());
             throw new EmailSendingException("Could not reach Brevo.", exception);
         }
-    }
-
-    private static SimpleClientHttpRequestFactory requestFactoryWithTimeouts() {
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
-        requestFactory.setReadTimeout(READ_TIMEOUT);
-        return requestFactory;
     }
 
     // ---------- JSON that Brevo expects and returns ----------
