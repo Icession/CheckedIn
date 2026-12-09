@@ -268,14 +268,41 @@ arrives by email (Brevo must be set up first, see above), or click **Sign in wit
 
 To check the setup, open http://localhost:5173/setup. You should see **Backend: UP** and **Database: UP**.
 
-## Run the tests
+## Running the backend tests
+
+From the `backend/` folder (PowerShell):
 
 ```bash
 cd backend
 .\mvnw.cmd test
+```
 
+The tests need no database, no Brevo key and no GitHub app: repositories, Brevo (`EmailService`) and GitHub are
+replaced by fakes, so they also run offline. At the end Maven prints a line like
+`Tests run: 315, Failures: 0, Errors: 0, Skipped: 0` and `BUILD SUCCESS`. To run one class only:
+`.\mvnw.cmd test "-Dtest=CoreFeatureApiTest"`.
+
+The Project Hardening tests of the core feature go through the real web layer (MockMvc, security rules, JSON errors):
+
+| Test | What it checks | Expected |
+|---|---|---|
+| `CoreFeatureApiTest.saveAttendance_validRequest_returns200` | A professor saves attendance | 200 and the saved meeting as JSON |
+| `CoreFeatureApiTest.saveAttendance_missingStatus_returns400WithJsonError` | A record without a status | 400 `{"message": "Every student needs a status."}` |
+| `CoreFeatureApiTest.saveAttendance_unknownStatus_returns400WithJsonError` | A status that doesn't exist | 400 with a JSON message |
+| `CoreFeatureApiTest.saveAttendance_notSignedIn_returns401WithJsonError` | No session cookie | 401 `{"message": "Please sign in first."}` |
+| `CoreFeatureApiTest.saveAttendance_asStudent_returns403` | A student calls a professor endpoint | 403 |
+| `CoreFeatureApiTest.getSection_anotherProfessorsSection_returns404` | A professor changes the ID to another professor's section | 404 "This section does not exist." |
+| `CoreFeatureApiTest.listMeetings_noPageGiven_returnsFirstPageOf20` | Meetings list is paged | 200 `{ items, totalItems, totalPages }` |
+| `CoreFeatureApiTest.cors_fromTheFrontend_isAllowedWithTheCookie` | CORS from `FRONTEND_URL` | allowed, with credentials |
+| `CoreFeatureApiTest.cors_fromAnotherWebsite_isRefused` | CORS from any other site | 403, no CORS header |
+| `EmailFailureApiTest.requestCode_brevoDown_returns503WithFriendlyMessage` | Brevo is down (mocked `EmailService`) | 503 "We couldn't send the email right now. Please try again in a few minutes.", unsent code deleted |
+| `EmailFailureApiTest.requestCode_notACitEmail_returns400WithJsonError` | A non-CIT email asks for a code | 400 with a JSON message |
+
+Frontend unit tests (helper functions, Node's built-in test runner):
+
+```bash
 cd frontend
-npm test                    # unit tests of the helper functions (Node's built-in test runner)
+npm test
 ```
 
 ## How we use Git branches
