@@ -445,3 +445,6 @@ a.item-row:hover { border-color: var(--color-primary); background: var(--color-p
 .meeting-chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .meeting-chip { padding: 2px 8px; border: 1px solid; border-radius: var(--radius); font-size: 0.85rem; }
 .meeting-chip--no-class { border-color: var(--color-border); color: var(--color-text-muted); }
+
+/* Prev / Next under a long list (Pager) */
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: var(--space); }

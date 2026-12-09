@@ -20,6 +20,7 @@ export default function SectionPage() {
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [layouts, setLayouts] = useState([])
+  const [isWorking, setIsWorking] = useState(false) // removing a session or archiving
 
   const loadSection = useCallback(() => {
     getSection(sectionId)
@@ -33,8 +34,9 @@ export default function SectionPage() {
 
   // FR-015, FR-021: every professor's layouts, for the "Room layout" lists of the sessions
   useEffect(() => {
-    searchLayouts('')
-      .then(setLayouts)
+    // shortcut: the dropdown shows the first 100 layouts (A–Z); add a search box there if a school ever has more
+    searchLayouts('', 0, 100)
+      .then((found) => setLayouts(found.items))
       .catch((error) => setActionError(error.message))
   }, [])
 
@@ -42,23 +44,27 @@ export default function SectionPage() {
     const when = `${DAY_LABELS[session.dayOfWeek]} ${formatTimeRange(session.startTime, session.endTime)}`
     if (!window.confirm(`Remove the ${when} session?`)) return
     setActionError('')
+    setIsWorking(true)
     try {
       await removeSession(section.sectionId, session.sessionId)
       loadSection()
     } catch (error) {
       setActionError(error.message)
     }
+    setIsWorking(false)
   }
 
   async function handleArchive() {
     const name = `${section.subjectCode} ${section.sectionCode}`
     if (!window.confirm(`Archive ${name}? It becomes read-only and leaves your dashboard. This can't be undone.`)) return
     setActionError('')
+    setIsWorking(true)
     try {
       setSection(await archiveSection(section.sectionId))
     } catch (error) {
       setActionError(error.message)
     }
+    setIsWorking(false)
   }
 
   return (
@@ -100,6 +106,7 @@ export default function SectionPage() {
               layouts={layouts}
               canChange={!section.archived}
               onRemove={handleRemove}
+              isWorking={isWorking}
               onLayoutChosen={loadSection}
             />
             {actionError && <p className="error-text" role="alert">{actionError}</p>}
@@ -116,7 +123,7 @@ export default function SectionPage() {
                 When the term is over, archive the section. It becomes read-only and leaves your dashboard. This
                 can't be undone.
               </p>
-              <button type="button" className="button-secondary" onClick={handleArchive}>
+              <button type="button" className="button-secondary" onClick={handleArchive} disabled={isWorking}>
                 Archive section
               </button>
             </section>
