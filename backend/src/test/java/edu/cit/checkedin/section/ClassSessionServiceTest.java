@@ -182,7 +182,7 @@ class ClassSessionServiceTest {
 
         assertThatThrownBy(() -> service.addSession(PROFESSOR_EMAIL, 20L, request(DayOfWeek.THURSDAY, "18:00", "21:00")))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
-                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     // ---------- room layouts (FR-015) ----------

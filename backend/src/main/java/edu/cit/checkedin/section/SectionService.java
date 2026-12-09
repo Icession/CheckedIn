@@ -89,14 +89,15 @@ public class SectionService {
 
     /**
      * NFR-010: the section, but only if it belongs to the signed-in professor
-     * (404 if it does not exist, 403 if it belongs to another professor).
+     * (404 if it does not exist OR belongs to another professor: changing the ID in the address never reveals
+     * that another professor's section exists, the same answer as meetings and sessions give).
      */
     public CourseSection findOwnedSection(String professorEmail, Long sectionId) {
         User professor = authService.requireAccount(professorEmail);
         CourseSection section = sectionRepository.findById(sectionId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "This section does not exist."));
         if (!section.getProfessor().getUserId().equals(professor.getUserId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This section belongs to another professor.");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "This section does not exist.");
         }
         return section;
     }

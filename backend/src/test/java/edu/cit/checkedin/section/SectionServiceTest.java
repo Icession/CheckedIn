@@ -141,12 +141,12 @@ class SectionServiceTest {
     // ---------- ownership (NFR-010) ----------
 
     @Test
-    void anotherProfessorsSectionIsForbidden() {
+    void anotherProfessorsSectionIsNotFound() {
         User otherProfessor = professor(2L, "jose.reyes@cit.edu");
         when(sectionRepository.findById(7L))
                 .thenReturn(Optional.of(section(7L, otherProfessor, "IT342", "G03", Semester.FIRST, "2026-2027")));
 
-        assertRejected(() -> service.getSection(PROFESSOR_EMAIL, 7L), HttpStatus.FORBIDDEN, "another professor");
+        assertRejected(() -> service.getSection(PROFESSOR_EMAIL, 7L), HttpStatus.NOT_FOUND, "does not exist");
     }
 
     @Test
