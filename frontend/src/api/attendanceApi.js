@@ -3,9 +3,9 @@ import { apiGet, apiPost, apiPut } from './apiClient.js'
 
 const meetings = (sectionId, sessionId) => `/api/professor/sections/${sectionId}/sessions/${sessionId}/meetings`
 
-/** [{ meetingId, meetingDate, noClass, present, late, absent, excused }], newest first. */
-export function listMeetings(sectionId, sessionId) {
-  return apiGet(meetings(sectionId, sessionId))
+/** One page of meetings, newest first: { items: [{ meetingId, meetingDate, noClass, present, ... }], page, totalPages }. */
+export function listMeetings(sectionId, sessionId, page = 0) {
+  return apiGet(`${meetings(sectionId, sessionId)}?page=${page}`)
 }
 
 /** FR-036: starts the meeting of that date (YYYY-MM-DD), or opens it if it exists. Returns the meeting. */

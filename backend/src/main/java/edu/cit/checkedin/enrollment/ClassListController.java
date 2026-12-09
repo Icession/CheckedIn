@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import edu.cit.checkedin.common.PageResponse;
 import edu.cit.checkedin.enrollment.dto.ClassListPreviewResponse;
 import edu.cit.checkedin.enrollment.dto.EnrollmentResponse;
 import edu.cit.checkedin.enrollment.dto.ImportClassListRequest;
@@ -51,8 +52,11 @@ public class ClassListController {
     }
 
     @GetMapping(STUDENTS)
-    public List<EnrollmentResponse> listStudents(@PathVariable Long sectionId, Authentication authentication) {
-        return enrollmentService.listStudents(authentication.getName(), sectionId);
+    public PageResponse<EnrollmentResponse> listStudents(@PathVariable Long sectionId,
+                                                         @RequestParam(defaultValue = "0") int page,
+                                                         @RequestParam(defaultValue = "50") int size,
+                                                         Authentication authentication) {
+        return enrollmentService.listStudents(authentication.getName(), sectionId, page, size);
     }
 
     @PostMapping(STUDENTS)

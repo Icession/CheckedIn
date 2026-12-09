@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import edu.cit.checkedin.common.PageResponse;
 import edu.cit.checkedin.layout.dto.CreateLayoutRequest;
 import edu.cit.checkedin.layout.dto.LayoutResponse;
 import edu.cit.checkedin.layout.dto.LayoutSummaryResponse;
@@ -42,9 +43,11 @@ public class LayoutController {
     }
 
     @GetMapping
-    public List<LayoutSummaryResponse> searchLayouts(@RequestParam(name = "search", defaultValue = "") String search,
-                                                     Authentication authentication) {
-        return layoutService.searchLayouts(authentication.getName(), search);
+    public PageResponse<LayoutSummaryResponse> searchLayouts(@RequestParam(name = "search", defaultValue = "") String search,
+                                                             @RequestParam(defaultValue = "0") int page,
+                                                             @RequestParam(defaultValue = "20") int size,
+                                                             Authentication authentication) {
+        return layoutService.searchLayouts(authentication.getName(), search, page, size);
     }
 
     @PostMapping

@@ -13,7 +13,7 @@ import {
   usesLayout,
 } from '../utils/format.js'
 
-export default function SessionList({ sectionId, sessions, layouts, canChange, onRemove, onLayoutChosen }) {
+export default function SessionList({ sectionId, sessions, layouts, canChange, onRemove, onLayoutChosen, isWorking }) {
   const [sessionIdChoosingLayout, setSessionIdChoosingLayout] = useState(null)
 
   if (sessions.length === 0) {
@@ -70,7 +70,7 @@ export default function SessionList({ sectionId, sessions, layouts, canChange, o
                   {session.layoutId ? 'Change layout' : 'Choose layout'}
                 </button>
               )}
-              <button type="button" className="button-link button-link--danger" onClick={() => onRemove(session)}>
+              <button type="button" className="button-link button-link--danger" onClick={() => onRemove(session)} disabled={isWorking}>
                 Remove
               </button>
             </div>

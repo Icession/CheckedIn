@@ -5,16 +5,21 @@ import { useCallback, useEffect, useState } from 'react'
 import { addStudent, getStudents } from '../api/classListApi.js'
 import ClassListImport from './ClassListImport.jsx'
 import ClassListTable from './ClassListTable.jsx'
+import Pager from './Pager.jsx'
 import StudentForm from './StudentForm.jsx'
 
 export default function ClassListCard({ sectionId, canChange }) {
-  const [students, setStudents] = useState(null)
+  const [students, setStudents] = useState(null) // one page: { items, page, totalItems, totalPages }
+  const [page, setPage] = useState(0)
   const [error, setError] = useState('')
   const [isAdding, setIsAdding] = useState(false)
 
   const loadStudents = useCallback(() => {
-    getStudents(sectionId).then(setStudents).catch((loadError) => setError(loadError.message))
-  }, [sectionId])
+    getStudents(sectionId, page)
+      // The last student of the last page was removed: show the page before it
+      .then((found) => (found.items.length === 0 && found.page > 0 ? setPage(found.page - 1) : setStudents(found)))
+      .catch((loadError) => setError(loadError.message))
+  }, [sectionId, page])
 
   useEffect(loadStudents, [loadStudents])
 
@@ -28,7 +33,7 @@ export default function ClassListCard({ sectionId, canChange }) {
     <section className="card">
       <div className="card-title-row">
         <h2>Class list</h2>
-        {students && <strong>{students.length} {students.length === 1 ? 'student' : 'students'}</strong>}
+        {students && <strong>{students.totalItems} {students.totalItems === 1 ? 'student' : 'students'}</strong>}
       </div>
       {error && <p className="error-text">{error}</p>}
       {canChange && <ClassListImport sectionId={sectionId} onSaved={loadStudents} />}
@@ -39,8 +44,9 @@ export default function ClassListCard({ sectionId, canChange }) {
       )}
       {isAdding && <StudentForm submitLabel="Add student" onSubmit={handleAdd} onCancel={() => setIsAdding(false)} />}
       {students && (
-        <ClassListTable sectionId={sectionId} students={students} canChange={canChange} onChanged={loadStudents} />
+        <ClassListTable sectionId={sectionId} students={students.items} canChange={canChange} onChanged={loadStudents} />
       )}
+      {students && <Pager page={students.page} totalPages={students.totalPages} onPage={setPage} />}
     </section>
   )
 }

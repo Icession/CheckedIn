@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { searchLayouts } from '../api/layoutApi.js'
 import LayoutList from '../components/LayoutList.jsx'
+import Pager from '../components/Pager.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 
 // Signed out (401) or not a professor (403): the sign-in page sends everyone to the right place
@@ -13,14 +14,15 @@ const SEARCH_DELAY_MS = 300
 export default function LayoutListPage() {
   const navigate = useNavigate()
   const [searchText, setSearchText] = useState('')
-  const [layouts, setLayouts] = useState(null)
+  const [page, setPage] = useState(0)
+  const [layouts, setLayouts] = useState(null) // one page: { items, page, totalPages }
   const [error, setError] = useState('')
 
   // Searches shortly after the professor stops typing. An older, slower answer is ignored.
   useEffect(() => {
     let isOutdated = false
     const timer = setTimeout(() => {
-      searchLayouts(searchText)
+      searchLayouts(searchText, page)
         .then((found) => {
           if (isOutdated) return
           setLayouts(found)
@@ -34,7 +36,7 @@ export default function LayoutListPage() {
       isOutdated = true
       clearTimeout(timer)
     }
-  }, [searchText, navigate])
+  }, [searchText, page, navigate])
 
   return (
     <main className="page">
@@ -60,12 +62,13 @@ export default function LayoutListPage() {
             type="search"
             placeholder="NGE207"
             value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
+            onChange={(event) => { setSearchText(event.target.value); setPage(0) }}
           />
         </div>
         {error && <p className="error-text">{error}</p>}
         {!error && !layouts && <p className="muted">Loading…</p>}
-        {layouts && <div className="list-spacing"><LayoutList layouts={layouts} /></div>}
+        {layouts && <div className="list-spacing"><LayoutList layouts={layouts.items} /></div>}
+        {layouts && <Pager page={layouts.page} totalPages={layouts.totalPages} onPage={setPage} />}
       </section>
     </main>
   )

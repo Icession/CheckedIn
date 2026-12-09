@@ -457,3 +457,5 @@ a.item-row:hover { border-color: var(--color-primary); background: var(--color-p
   .no-class-option { min-height: var(--tap-target); }
   .no-class-option input { width: 24px; height: 24px; }
 }
+/* Prev / Next under a long list (Pager) */
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: var(--space); }

@@ -14,6 +14,7 @@ export default function SeatPlanPage() {
   const [plan, setPlan] = useState(null)
   const [picked, setPicked] = useState(null) // { enrollmentId, seatId } — seatId is null for an unassigned student
   const [message, setMessage] = useState({ text: '', isError: false })
+  const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
     getSeatPlan(sectionId, sessionId).then(setPlan).catch((error) => setMessage({ text: error.message, isError: true }))
@@ -22,12 +23,14 @@ export default function SeatPlanPage() {
   // Runs a change; the backend answers with the whole new plan
   async function change(request, doneText = '') {
     setPicked(null)
+    setIsSaving(true)
     try {
       setPlan(await request())
       setMessage({ text: doneText, isError: false })
     } catch (error) {
       setMessage({ text: error.message, isError: true })
     }
+    setIsSaving(false)
   }
 
   async function handleArrange(corner, direction) {
@@ -67,7 +70,7 @@ export default function SeatPlanPage() {
           <h2>Seat plan · {plan.roomName}</h2>
           <strong>{seatedCount} seated · {plan.seatCount} seats</strong>
         </div>
-        <AutoArrangeForm hasPlan={seatedCount > 0} onArrange={handleArrange} />
+        <AutoArrangeForm hasPlan={seatedCount > 0} onArrange={handleArrange} disabled={isSaving} />
         {leftOut > 0 && (
           <p className="notice-banner" role="status">
             {leftOut} {leftOut === 1 ? 'student does' : 'students do'} not fit: the room has only {plan.seatCount} seats.
@@ -79,14 +82,15 @@ export default function SeatPlanPage() {
             : 'To move a student, pick them (on a seat or in Unassigned), then pick the new seat.'}
         </p>
         {message.text && <p className={message.isError ? 'error-text' : 'notice-text'} role="status">{message.text}</p>}
-        <SeatPlanGrid cells={plan.cells} pickedSeatId={picked?.seatId} onSeatClick={handleSeatClick} />
+        <SeatPlanGrid cells={plan.cells} pickedSeatId={picked?.seatId} onSeatClick={handleSeatClick} disabled={isSaving} />
         {picked?.seatId && (
-          <button type="button" className="button-link" onClick={() => change(() => unassignSeat(sectionId, sessionId, picked.seatId))}>
+          <button type="button" className="button-link" disabled={isSaving}
+            onClick={() => change(() => unassignSeat(sectionId, sessionId, picked.seatId))}>
             Take this student off the seat (move to Unassigned)
           </button>
         )}
       </section>
-      <UnassignedList students={plan.unassigned} pickedId={picked?.seatId ? null : picked?.enrollmentId}
+      <UnassignedList students={plan.unassigned} pickedId={picked?.seatId ? null : picked?.enrollmentId} disabled={isSaving}
         onPick={(student) => setPicked({ enrollmentId: student.enrollmentId, seatId: null })} />
     </main>
   )
