@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -30,6 +31,7 @@ import edu.cit.checkedin.auth.EmailAddressChecker;
 import edu.cit.checkedin.auth.Role;
 import edu.cit.checkedin.auth.User;
 import edu.cit.checkedin.auth.UserRepository;
+import edu.cit.checkedin.integration.EmailSendingException;
 import edu.cit.checkedin.integration.EmailService;
 import edu.cit.checkedin.integration.EmailTemplate;
 import edu.cit.checkedin.password.dto.ResetPasswordRequest;
@@ -105,6 +107,23 @@ class PasswordResetServiceTest {
 
         verify(tokenRepository, never()).save(any());
         verify(emailService, never()).send(any(), any(), anyMap());
+    }
+
+    @Test
+    void whenBrevoIsDownTheAnswerIs503AndTheLinkIsNotKept() {
+        User juan = juan();
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(juan));
+        when(tokenRepository.countByUserAndCreatedAtAfter(juan, NOW.minusMinutes(15))).thenReturn(0L);
+        doThrow(new EmailSendingException("Could not reach Brevo.")).when(emailService).send(any(), any(), anyMap());
+
+        assertThatThrownBy(() -> service.requestReset(EMAIL))
+                .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class, error -> {
+                    assertThat(error.getStatusCode().value()).isEqualTo(503);
+                    assertThat(error.getReason()).isEqualTo(EmailSendingException.USER_MESSAGE);
+                });
+        ArgumentCaptor<PasswordResetToken> saved = ArgumentCaptor.forClass(PasswordResetToken.class);
+        verify(tokenRepository).save(saved.capture());
+        verify(tokenRepository).delete(saved.getValue());
     }
 
     // ---------- Using a link ----------

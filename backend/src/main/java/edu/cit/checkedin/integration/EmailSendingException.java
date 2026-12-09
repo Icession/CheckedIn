@@ -7,6 +7,9 @@ package edu.cit.checkedin.integration;
  */
 public class EmailSendingException extends RuntimeException {
 
+    /** What the user sees when an email could not be sent (with HTTP 503): never Brevo's own error text. */
+    public static final String USER_MESSAGE = "We couldn't send the email right now. Please try again in a few minutes.";
+
     public EmailSendingException(String message) {
         super(message);
     }
