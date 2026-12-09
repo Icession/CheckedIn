@@ -446,5 +446,16 @@ a.item-row:hover { border-color: var(--color-primary); background: var(--color-p
 .meeting-chip { padding: 2px 8px; border: 1px solid; border-radius: var(--radius); font-size: 0.85rem; }
 .meeting-chip--no-class { border-color: var(--color-border); color: var(--color-text-muted); }
 
+/* ---------- Phones (ISS-01): every button, link and checkbox is at least 40px tall, easy to tap ---------- */
+@media (max-width: 600px) {
+  .nav-link,
+  .back-link,
+  .button-link,
+  .button-secondary,
+  .tool-button,
+  .sign-out p a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+  .no-class-option { min-height: var(--tap-target); }
+  .no-class-option input { width: 24px; height: 24px; }
+}
 /* Prev / Next under a long list (Pager) */
 .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: var(--space); }

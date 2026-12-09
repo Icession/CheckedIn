@@ -43,6 +43,7 @@
   /* Sizes */
   --cell-size: 44px;
   --seat-plan-cell-size: 84px; /* a seat plan cell shows number, student ID and last name (FR-034) */                 /* one square of a layout grid (fits labels like PC-15) */
+  --tap-target: 40px;                /* smallest button or link on phones (ISS-01) */
   --side-panel-width: 300px;         /* the layout builder's side panel (legend or numbering) */
   --radius: 10px;
   --space: 16px;
