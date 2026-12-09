@@ -82,18 +82,18 @@ export default function AttendancePage() {
           ))}
         </p>
         <label className="no-class-option">
-          <input type="checkbox" checked={noClass} disabled={!canChange} onChange={(event) => setNoClass(event.target.checked)} />
+          <input type="checkbox" checked={noClass} disabled={!canChange || isSaving} onChange={(event) => setNoClass(event.target.checked)} />
           No Class (e.g. a holiday): this meeting is not counted
         </label>
         {meeting.seatPlan && (
-          <SeatPlanGrid cells={meeting.seatPlan.cells} disabled={!canChange || noClass}
+          <SeatPlanGrid cells={meeting.seatPlan.cells} disabled={!canChange || noClass || isSaving}
             statusOf={(enrollmentId) => recordOf[enrollmentId] && { status: statusByStudent[enrollmentId], dropped: recordOf[enrollmentId].dropped }}
             onSeatClick={(cell) => cell.student && recordOf[cell.student.enrollmentId] && tap(cell.student.enrollmentId)} />
         )}
         {withoutSeat.length > 0 && (
           <>
             {meeting.seatPlan && <h3>Students without a seat</h3>}
-            <StudentStatusList records={withoutSeat} statusByStudent={statusByStudent} canChange={canChange && !noClass} onTap={tap} />
+            <StudentStatusList records={withoutSeat} statusByStudent={statusByStudent} canChange={canChange && !noClass && !isSaving} onTap={tap} />
           </>
         )}
         {meeting.records.length === 0 && <p className="muted">There were no active students on the class list for this meeting.</p>}
