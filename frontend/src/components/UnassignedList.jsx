@@ -1,6 +1,6 @@
 // UnassignedList — the active students without a seat in this session (FR-034), by last name. Pick one, then pick a
 // seat on the plan to seat them.
-export default function UnassignedList({ students, pickedId, onPick }) {
+export default function UnassignedList({ students, pickedId, onPick, disabled }) {
   return (
     <section className="card">
       <div className="card-title-row">
@@ -14,7 +14,7 @@ export default function UnassignedList({ students, pickedId, onPick }) {
           {students.map((student) => (
             <li key={student.enrollmentId}>
               <button type="button" className={`tool-button${student.enrollmentId === pickedId ? ' tool-button--selected' : ''}`}
-                onClick={() => onPick(student)}>
+                onClick={() => onPick(student)} disabled={disabled}>
                 {student.lastName}, {student.firstName} · {student.studentNumber}
               </button>
             </li>

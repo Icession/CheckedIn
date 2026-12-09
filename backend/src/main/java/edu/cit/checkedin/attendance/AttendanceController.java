@@ -10,12 +10,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import edu.cit.checkedin.attendance.dto.MeetingResponse;
 import edu.cit.checkedin.attendance.dto.MeetingSummaryResponse;
 import edu.cit.checkedin.attendance.dto.SaveAttendanceRequest;
 import edu.cit.checkedin.attendance.dto.StartMeetingRequest;
+import edu.cit.checkedin.common.PageResponse;
 
 /**
  * Attendance (FR-036 – FR-045). Professors only (/api/professor/**), own sections only.
@@ -37,9 +39,11 @@ public class AttendanceController {
     }
 
     @GetMapping(SESSION_MEETINGS)
-    public List<MeetingSummaryResponse> listMeetings(@PathVariable Long sectionId, @PathVariable Long sessionId,
-                                                     Authentication authentication) {
-        return attendanceService.listMeetings(authentication.getName(), sectionId, sessionId);
+    public PageResponse<MeetingSummaryResponse> listMeetings(@PathVariable Long sectionId, @PathVariable Long sessionId,
+                                                             @RequestParam(defaultValue = "0") int page,
+                                                             @RequestParam(defaultValue = "20") int size,
+                                                             Authentication authentication) {
+        return attendanceService.listMeetings(authentication.getName(), sectionId, sessionId, page, size);
     }
 
     @PostMapping(SESSION_MEETINGS)

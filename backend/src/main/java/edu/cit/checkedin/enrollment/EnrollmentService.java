@@ -2,6 +2,8 @@ package edu.cit.checkedin.enrollment;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import edu.cit.checkedin.enrollment.dto.EnrollmentResponse;
 import edu.cit.checkedin.enrollment.dto.StudentRequest;
+import edu.cit.checkedin.common.PageResponse;
 import edu.cit.checkedin.section.CourseSection;
 import edu.cit.checkedin.section.SectionService;
 
@@ -31,12 +34,12 @@ public class EnrollmentService {
         this.enrollmentLinker = enrollmentLinker;
     }
 
-    /** The class list, by last name then first name. */
+    /** One page of the class list, by last name then first name. */
     @Transactional(readOnly = true)
-    public List<EnrollmentResponse> listStudents(String professorEmail, Long sectionId) {
+    public PageResponse<EnrollmentResponse> listStudents(String professorEmail, Long sectionId, int page, int size) {
         CourseSection section = sectionService.findOwnedSection(professorEmail, sectionId);
-        return enrollmentRepository.findBySectionOrderByLastNameAscFirstNameAsc(section).stream()
-                .map(EnrollmentResponse::from).toList();
+        Pageable pageable = PageResponse.request(page, size, Sort.by("lastName", "firstName", "enrollmentId"));
+        return PageResponse.from(enrollmentRepository.findBySection(section, pageable), EnrollmentResponse::from);
     }
 
     @Transactional

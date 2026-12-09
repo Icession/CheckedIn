@@ -10,7 +10,7 @@ const CORNERS = {
 }
 const DIRECTIONS = { ROWS: 'Row by row', COLUMNS: 'Column by column' }
 
-export default function AutoArrangeForm({ hasPlan, onArrange }) {
+export default function AutoArrangeForm({ hasPlan, onArrange, disabled }) {
   const [corner, setCorner] = useState('BOTTOM_LEFT')
   const [direction, setDirection] = useState('ROWS')
 
@@ -30,7 +30,7 @@ export default function AutoArrangeForm({ hasPlan, onArrange }) {
       <select id="arrangeDirection" value={direction} onChange={(event) => setDirection(event.target.value)}>
         {Object.entries(DIRECTIONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
-      <button type="submit" className="button-primary">Auto-arrange by last name</button>
+      <button type="submit" className="button-primary" disabled={disabled}>Auto-arrange by last name</button>
     </form>
   )
 }

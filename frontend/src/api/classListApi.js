@@ -6,9 +6,12 @@ const students = (sectionId) => `/api/professor/sections/${sectionId}/students`
 /** A blank .xlsx with the right headers (FR-028); a plain link downloads it with the session cookie. */
 export const CLASS_LIST_TEMPLATE_URL = '/api/professor/class-list-template'
 
-/** [{ enrollmentId, studentNumber, lastName, firstName, status, linked, nameMismatch }], by last name. */
-export function getStudents(sectionId) {
-  return apiGet(students(sectionId))
+/**
+ * One page of the class list, by last name: { items, page, size, totalItems, totalPages }, where each item is
+ * { enrollmentId, studentNumber, lastName, firstName, status, linked, nameMismatch }.
+ */
+export function getStudents(sectionId, page = 0, size = 50) {
+  return apiGet(`${students(sectionId)}?page=${page}&size=${size}`)
 }
 
 export function addStudent(sectionId, student) {

@@ -9,13 +9,16 @@ import { DAY_LABELS, DELIVERY_MODE_LABELS, SESSION_TYPE_LABELS, formatTimeRange 
 export default function TodaySessionList({ today, sessions }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
+  const [isOpening, setIsOpening] = useState(false)
 
   async function openAttendance(session) {
+    setIsOpening(true)
     try {
       const meeting = await startMeeting(session.sectionId, session.sessionId, todayInManila())
       navigate(`/professor/meetings/${meeting.meetingId}`)
     } catch (startError) {
       setError(startError.message)
+      setIsOpening(false)
     }
   }
 
@@ -28,7 +31,7 @@ export default function TodaySessionList({ today, sessions }) {
       {error && <li className="error-text" role="alert">{error}</li>}
       {sessions.map((session) => (
         <li key={session.sessionId}>
-          <button type="button" className="item-row item-row--button" onClick={() => openAttendance(session)}
+          <button type="button" className="item-row item-row--button" onClick={() => openAttendance(session)} disabled={isOpening}
             aria-label={`Take attendance: ${session.subjectCode} ${session.sectionCode}`}>
             <strong>{formatTimeRange(session.startTime, session.endTime)}</strong>
             <span>
