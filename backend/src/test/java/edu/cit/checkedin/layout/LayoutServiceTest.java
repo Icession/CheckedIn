@@ -9,6 +9,7 @@ import static edu.cit.checkedin.layout.LayoutTestData.unchangedGrid;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -28,11 +29,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import edu.cit.checkedin.auth.AuthService;
 import edu.cit.checkedin.auth.User;
+import edu.cit.checkedin.common.PageResponse;
 import edu.cit.checkedin.layout.dto.CellRequest;
 import edu.cit.checkedin.layout.dto.CreateLayoutRequest;
 import edu.cit.checkedin.layout.dto.LayoutResponse;
@@ -116,15 +120,23 @@ class LayoutServiceTest {
 
     @Test
     void searchShowsWhichLayoutsAreMine() {
-        when(layoutRepository.findByRoomNameContainingIgnoreCaseOrderByRoomNameAsc("nge")).thenReturn(List.of(
+        when(layoutRepository.findByRoomNameContainingIgnoreCase(eq("nge"), any())).thenReturn(new PageImpl<>(List.of(
                 savedLayout(9L, jose, "NGE205", RoomType.COMPUTER_LAB, 1, 2),
-                savedLayout(10L, maria, "NGE207", RoomType.COMPUTER_LAB, 2, 2)));
+                savedLayout(10L, maria, "NGE207", RoomType.COMPUTER_LAB, 2, 2)), PageRequest.of(0, 20), 2));
 
-        List<LayoutSummaryResponse> results = service.searchLayouts(MARIA_EMAIL, " nge ");
+        PageResponse<LayoutSummaryResponse> page = service.searchLayouts(MARIA_EMAIL, " nge ", 0, 20);
+        List<LayoutSummaryResponse> results = page.items();
 
         assertThat(results).extracting(LayoutSummaryResponse::roomName).containsExactly("NGE205", "NGE207");
         assertThat(results).extracting(LayoutSummaryResponse::mine).containsExactly(false, true);
         assertThat(results).extracting(LayoutSummaryResponse::usableSeatCount).containsExactly(2, 4);
+        assertThat(page.totalItems()).isEqualTo(2);
+        assertThat(page.totalPages()).isEqualTo(1);
+    }
+
+    @Test
+    void aPageSizeOver100IsRefused() {
+        assertRejected(() -> service.searchLayouts(MARIA_EMAIL, "", 0, 500), HttpStatus.BAD_REQUEST, "page size from 1 to 100");
     }
 
     @Test

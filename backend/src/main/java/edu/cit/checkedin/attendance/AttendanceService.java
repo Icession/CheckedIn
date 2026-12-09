@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +25,7 @@ import edu.cit.checkedin.attendance.dto.RecordChange;
 import edu.cit.checkedin.attendance.dto.RecordResponse;
 import edu.cit.checkedin.attendance.dto.SaveAttendanceRequest;
 import edu.cit.checkedin.auth.AuthService;
+import edu.cit.checkedin.common.PageResponse;
 import edu.cit.checkedin.auth.User;
 import edu.cit.checkedin.enrollment.Enrollment;
 import edu.cit.checkedin.enrollment.EnrollmentRepository;
@@ -67,11 +70,13 @@ public class AttendanceService {
         this.clock = clock;
     }
 
-    /** FR-042: a session's meetings, newest first, with their counts. */
+    /** FR-042: one page of a session's meetings, newest first, with their counts. */
     @Transactional(readOnly = true)
-    public List<MeetingSummaryResponse> listMeetings(String professorEmail, Long sectionId, Long sessionId) {
+    public PageResponse<MeetingSummaryResponse> listMeetings(String professorEmail, Long sectionId, Long sessionId,
+                                                             int page, int size) {
         ClassSession session = findSession(sectionService.findOwnedSection(professorEmail, sectionId), sessionId);
-        return meetingRepository.findBySessionOrderByMeetingDateDesc(session).stream().map(this::summarize).toList();
+        Pageable pageable = PageResponse.request(page, size, Sort.by(Sort.Direction.DESC, "meetingDate"));
+        return PageResponse.from(meetingRepository.findBySession(session, pageable), this::summarize);
     }
 
     /** FR-036, FR-037, FR-045: one meeting per session per date; a new one has every ACTIVE student Present. */

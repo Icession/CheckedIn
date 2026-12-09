@@ -129,6 +129,7 @@ public class AuthService {
      * Linking the student's enrollments and the last-name check (rest of FR-006, FR-007) are added
      * in Phase 4, when class lists exist.
      */
+    @Transactional // saves the ID and links the class list entries together, or neither
     public CurrentUserResponse linkStudentNumber(String verifiedEmail, String studentNumber) {
         User user = userRepository.findByEmail(verifiedEmail)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter your name first."));
